@@ -36,7 +36,7 @@
    function display(active){
      art.classList.toggle('show-world',active);
      btn.setAttribute('aria-pressed',String(active));
-     btn.textContent=active?L('← Buki’ye dön','← Back to Buki'):L('3D dünyayı aç ↗','Explore in 3D ↗');
+     btn.textContent=active?L('← Buki’ye dön','← Back to Buki'):L('3D dünyayı aç','Explore in 3D');
    }
    display(false);
    btn.onclick=e=>{
@@ -50,5 +50,85 @@
      art.style.setProperty('--cy',((e.clientX-b.left)/b.width-.5)*12+'deg');
    };
    art.onpointerleave=()=>{art.style.removeProperty('--cx');art.style.removeProperty('--cy')};
+ };
+})();
+
+// Compact navigation and a course-aware activity finder
+;(()=>{
+ const prev=window.BukiDesign.afterRender;
+ function launch(fn){
+   if(!inCourse)openCourse(preferredCourse());
+   fn();
+   window.scrollTo(0,0);
+ }
+ function findActivity(){
+   const d=document.createElement('dialog');
+   d.className='activity-finder';
+   const level=inCourse?cefr:preferredCourse();
+   d.innerHTML='<div><strong>'+level+' · '+L('Etkinlik bul','Find an activity')+'</strong><button aria-label="'+L('Kapat','Close')+'">×</button></div><input type="search" aria-label="'+L('Ara','Search')+'" placeholder="'+L('Kelime, writing, sınav…','Vocabulary, writing, exam…')+'"><section></section>';
+   const input=d.querySelector('input'),list=d.querySelector('section');
+   const actions=[
+     ['calendar','Günlük plan','Daily plan',dailyPlan],['book','Kelime bahçesi','Vocabulary',home],
+     ['puzzle','Gramer','Grammar',gr],['pen','Yazma defteri','Writing',writingNotebook],
+     ['leaf','Okuma','Reading',rd],['headphones','Dinleme ve dikte','Listening',listening],
+     ['chat','Konuşma','Speaking',speaking],['spark','Yanlışlarım','Error clinic',errorClinic],
+     ['chart','Eksiklerim','Progress',dashboard],['book','Kelimelerim','Saved words',savedWords],
+     ['puzzle','Kelime birliktelikleri','Collocations',reviewHome],['pen','Deneme sınavı','Mock exam',mockHome],
+     ['path','Üniteler','Units',unitHome],['chat','Diyaloglar','Dialogues',dialogueHome],
+     ['book','Hikâye','Story',storyStart],['calendar','Haftalık rapor','Weekly report',weeklyReport],
+     ['clock','Kalıcılık kontrolü','Recall',retentionHome],['leaf','Buki ve temalar','Themes',rewardRoom]
+   ];
+   const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
+   function show(){
+     list.replaceChildren();
+     for(const [icon,tr,en,fn] of actions){
+       if(!clean(tr+' '+en).includes(clean(input.value.trim())))continue;
+       const b=document.createElement('button');b.innerHTML=studioIcon(icon)+L(tr,en)+'<span>↗</span>';
+       b.onclick=()=>{d.close();launch(fn)};list.append(b);
+     }
+     if(!list.childElementCount)list.textContent=L('Başka bir sözcük dene.','Try another keyword.');
+   }
+   input.oninput=show;input.onkeydown=e=>{if(e.key==='Enter')list.querySelector('button')?.click()};
+   d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();
+   document.body.append(d);show();d.showModal();input.focus();
+ }
+ window.BukiDesign.afterRender=function(){
+   prev();const nav=document.querySelector('.studio-nav');
+   if(!nav)return;
+   nav.children[1].querySelector('span').textContent=L('Çalış','Study');
+   const btn=document.createElement('button');
+   btn.innerHTML='<svg class="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>'+L('Ara','Search')+'</span>';
+   btn.onclick=findActivity;nav.children[1].after(btn);
+   const portal=app.querySelector('.studio-portal'),hubPage=app.querySelector('.studio-home');
+   if(!portal&&!hubPage)return;
+   const level=portal?preferredCourse():cefr,events=courseEvents(level),course=COURSE_BANKS[level];
+   const state=portal?BukiCore.derive(events):pState,units=BukiLearning.units(events,course),passed=units.filter(u=>u.passed).length;
+   const resume=BukiJourney.lastResume(PE,level),next=(resume?.route==='unit'?course.units[resume.unit]:null)||units.find(u=>!u.passed)||units[0];
+   const hero=app.querySelector('.studio-welcome,.studio-daily'),copy=hero.firstElementChild;
+   const title=hubPage?hubPage.querySelector('.studio-resume h2').textContent:window.BukiWorlds.worlds[level][bukiLang];
+   copy.innerHTML='<span class="studio-kicker">'+studioIcon('book')+level+' · '+(portal?L('SEÇİLİ BÖLÜM','YOUR COURSE'):L('SIRADAKİ ADIM','NEXT STEP'))+'</span><'+(portal?'h1':'h2')+'>'+esc(title)+'</'+(portal?'h1':'h2')+'><p>'+esc(portal?L(next.tr,next.en):hubPage.querySelector('.studio-resume p').textContent)+'</p><div class="unit-meter"><span style="width:'+passed/units.length*100+'%"></span></div><small>'+passed+' / '+units.length+' '+L('ünite tamamlandı','units complete')+'</small><button class="studio-primary light">'+(events.some(e=>e.kind==='answer')||resume?L('Devam et','Continue'):L('Derse başla','Start lesson'))+studioIcon('arrow')+'</button>';
+   copy.querySelector('button').onclick=()=>launch(resumeTask);
+   if(hubPage){
+     const sync=document.createElement('small');sync.className='daily-sync';sync.dataset.sync='';sync.textContent=syncMessage();hubPage.querySelector('.studio-page-title>div').append(sync);
+     hubPage.querySelector('.studio-resume').remove();
+   }
+   const links=document.createElement('div');links.className='step-links';
+   for(const [icon,name,hint,fn] of [
+     ['calendar',L('Bugünkü plan','Daily plan'),L('15 dakika','15 minutes'),dailyPlan],
+     ['clock',L('Tekrar','Review'),state.due.length?state.due.length+L(' bekliyor',' due'):L('Hata kliniği','Error clinic'),state.due.length?startDue:errorClinic],
+     ['chart',L('İlerlemem','Progress'),L('Konu analizi','By topic'),dashboard],
+     ['spark',L('Macera','Adventures'),L('Oyunlar','Games'),()=>app.querySelector('.expeditions-entry button')?.click()]
+   ]){
+     const b=document.createElement('button');b.innerHTML='<span>'+studioIcon(icon)+'</span><div><strong>'+name+'</strong><small>'+hint+'</small></div>';
+     b.onclick=()=>launch(fn);links.append(b);
+   }
+   hero.after(links);
+   if(portal){
+     portal.querySelector('.studio-section-heading h2').textContent=L('Bölümler','Courses');
+     portal.querySelector('.course-current')?.closest('button').classList.add('picked');
+   }else{
+     const heading=hubPage.querySelector('.studio-section-heading');
+     links.after(heading,hubPage.querySelector('.studio-skills'));
+   }
  };
 })();

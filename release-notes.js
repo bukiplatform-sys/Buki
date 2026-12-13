@@ -1,6 +1,9 @@
 /* Historical features are grouped where old commits only recorded file uploads. */
 (function(){
  const releases=[
+ ['2026-12-13','Buki · Navigator',[
+ ['Dersine tek dokunuşla devam et. Arama ve hızlı bağlantılarla etkinlikleri bul.','Resume lessons directly and use bilingual search and shortcuts.'],
+ ['buki.AI daha kısa cevap verir. Bu cihazda sohbet geçmişini ara, hafızayı yönet veya defterinden bir yazı seç.','buki.AI gives shorter answers. Search chats on this device, manage memory or attach a saved essay.']]],
  ['2026-12-13','Buki · Starlight',[
  ['Giriş, dersler ve macera kartları yenilendi. Ana sayfada Buki ile 3D dünya arasında geçiş yapabilirsin.','Refreshed sign-in, lessons and adventures. Switch between Buki and the 3D world on your home screen.'],
  ['Doğru cevaplara ve seviye atlamaya hareket ayarlarına duyarlı kutlamalar eklendi.','New celebrations for correct answers and level-ups respect reduced motion.']]],

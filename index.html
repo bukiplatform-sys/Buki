@@ -269,6 +269,125 @@ body.theme-night,:root[data-theme=dark] body:not(.theme-ocean):not(.theme-forest
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) body:not(.theme-ocean):not(.theme-forest){--bg:#100f24;--card:#201e3b;--line:#393656;--tx:#f4f3ff;--studio-ink:#f4f3ff;--studio-muted:#c5c2dc;--studio-strong:#bfaeff;--studio-on:#1e153b;--ac:#524480;--ac2:#373053;background:#100f24}}
 @media(max-width:760px){.cosmic-art.show-world .world-quality{top:9px;right:8px;bottom:auto}.cosmic-art.show-world .world-label{top:9px;left:8px;max-width:52%;box-sizing:border-box;font-size:9px}}
 
+/* Learning dashboard */
+body main{padding-top:8px;padding-bottom:125px}
+body:not([data-screen=activity]) main>header{display:none}
+main .brand-line{padding:0;border:0}
+.brand-line .brand-note{display:none}
+#studioNav{position:sticky;top:8px;z-index:40;margin-bottom:20px}
+#studioNav nav{border-radius:20px;padding:5px;gap:5px;box-shadow:0 5px 20px #2820530d}
+#studioNav button{flex:1;margin:0;justify-content:center;border-radius:15px;font-size:13px;min-height:44px}
+#studioNav button[aria-current]{background:#6647db;color:#fff}
+body:not(:has(#gate))>[aria-label="Language / Dil"]{height:0;top:12px;padding-top:0!important;z-index:42!important}
+body:not(:has(#gate))>[aria-label="Language / Dil"] button{height:32px;align-self:start}
+body:not(:has(#gate)) main .brand-line{height:44px;margin-bottom:10px}
+body main .brand-word{font-size:34px;line-height:1}
+#app .studio-welcome,#app .studio-daily{grid-template-columns:minmax(0,46%) minmax(0,54%);box-shadow:0 5px #382d68,0 14px 32px #26166521;border-radius:28px;min-height:0}
+#app .welcome-copy,#app .daily-copy{padding:32px 0 32px clamp(22px,4vw,46px)!important}
+#app .welcome-copy h1,#app .daily-copy h2{font-size:clamp(32px,3.9vw,52px);margin:14px 0 12px;line-height:1.1;overflow-wrap:anywhere}
+#app :is(.welcome-copy,.daily-copy) p{color:#eeeaff;font-size:15px;line-height:1.45;margin:0}
+#app :is(.welcome-copy,.daily-copy) small{display:block;color:#ddd9fa;font-size:12px;margin:7px 0 18px}
+.unit-meter{width:min(240px,88%);height:6px;background:#ffffff35;border-radius:12px;margin-top:15px}
+.unit-meter span{display:block;background:#beff88;height:100%;border-radius:12px}
+#app .cosmic-art{min-height:325px;height:auto;position:relative;inset:auto;width:auto}
+#app .cosmic-art:not(.show-world) .world-stage{position:absolute;inset:0;height:100%}
+#app .cosmic-art.show-world .world-stage{min-height:270px;height:calc(100% - 55px)}
+#app .cosmic-cover img{object-position:62% center;transform:rotateX(var(--cx,0deg)) rotateY(var(--cy,0deg))}
+#app .studio-next-grid{grid-template-columns:1fr}
+#app .studio-map{min-height:0;padding:24px}
+#app .studio-page-title{margin:14px 0}
+#app .studio-page-title h1{font-size:24px;margin:0}
+#app .studio-page-title .studio-kicker{display:none}
+#app .studio-page-title .daily-sync{display:block;margin:3px 0;color:var(--studio-muted)}
+.step-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0}
+.step-links button,.activity-finder button{display:flex;align-items:center;gap:13px;padding:18px;background:var(--card);border:1px solid var(--line);color:var(--tx);box-shadow:0 3px 0 #56409418;text-align:left;border-radius:19px;transition:transform .18s,border-color .18s}
+.step-links button>span{border-radius:14px;display:grid;place-items:center;width:46px;height:46px;background:#ede7ff;color:#6843cf;flex:none}
+.step-links button:nth-child(2)>span{background:#ffebd6;color:#af5700}
+.step-links button:nth-child(3)>span{background:#d4f7eb;color:#13766c}
+.step-links button:nth-child(4)>span{background:#ffe1f0;color:#a4366a}
+.step-links strong,.step-links small{display:block;overflow-wrap:anywhere;font-size:15px;line-height:1.4}
+.step-links small{color:var(--studio-muted);font-weight:500;font-size:12px}
+#app .studio-section-heading{margin:28px 0 16px}
+#app .studio-section-heading h2{font-size:24px;margin:0}
+#app .section-index,#app .studio-section-heading p{display:none}
+#app .studio-course.picked{outline:2px solid #8866f5;outline-offset:1px}
+#app .studio-course .course-overline{display:none}
+#app .studio-course .course-top{min-height:23px}
+#app .studio-course .course-current{background:#6142db;color:white}
+#app .studio-course .world-mini{margin-bottom:10px}
+#app .studio-tile{gap:16px;padding:18px;flex-wrap:nowrap;align-items:center;min-height:94px}
+#app .studio-tile .tile-icon{width:48px;height:48px;margin:0;position:relative;flex:none}
+#app .studio-tile .tile-copy{flex:1;padding:0}
+#app .studio-tile .tile-arrow{display:none}
+#app .studio-tile .tile-copy strong{font-size:16px}
+#app .studio-tile .tile-copy small{font-size:12px;line-height:1.5}
+#app button:focus-visible,button:focus-visible,.activity-finder input:focus-visible{outline:3px solid #9471ff;outline-offset:3px}
+:is(.step-links,.activity-finder) button:hover{border-color:#9377e9;transform:translateY(-2px)}
+.activity-finder{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:20px;border-radius:24px;width:min(490px,92vw);max-height:80dvh;overflow:hidden;box-sizing:border-box;margin:auto}
+.activity-finder::backdrop{background:#120e3680;backdrop-filter:blur(6px)}
+.activity-finder>div{display:flex;align-items:center;justify-content:space-between;font-size:20px}
+.activity-finder input{width:100%;margin:14px 0;padding:14px;font-size:16px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:14px;text-align:left}
+.activity-finder section{display:grid;gap:6px;max-height:calc(78dvh - 190px);overflow:auto;padding:5px}
+.activity-finder button{box-shadow:none;padding:10px 14px;font-size:15px;min-height:44px}
+.activity-finder span{margin-left:auto}
+
+#worldChat{width:min(420px,calc(100vw - 32px));background:#fff;box-sizing:border-box;display:flex;flex-direction:column;border:1px solid #dcd6fa;box-shadow:0 18px 70px #160e4940}
+#worldChat header{background:#f3f1ff;padding:14px 18px;flex:none}
+#worldChat header strong,#worldChat header button{color:#29204f}
+#worldChat .world-chat-log{height:clamp(180px,38dvh,390px);min-height:95px;gap:12px;overflow-y:auto;padding:14px}
+#worldChat .world-chat-log p{background:#f1effb;color:#251e44;overflow-wrap:anywhere;font-size:14px;line-height:1.55;align-self:flex-start;max-width:94%;flex:none;text-align:left}
+#worldChat .world-chat-log p.mine,#worldChat form button{background:#5f43cd;color:#fff;align-self:flex-end;margin:0}
+#worldChat .chat-tools{display:flex;gap:6px;justify-content:space-between;border-bottom:1px solid #eceaf9;padding:8px 12px}
+#worldChat :is(.chat-tools,.world-chat-log) button{font-size:12px;line-height:1.45;min-height:38px;background:#f4f2ff;color:#4834a3;border:0;border-radius:12px;padding:8px 10px;box-shadow:none;overflow-wrap:anywhere}
+#worldChat :is(.chat-tools,.world-chat-log) button:hover{background:#e4ddff}
+#worldChat input{font-size:16px;text-align:left;padding:12px;border:1px solid #bab0e7;background:white;color:#282041;-webkit-text-fill-color:#282041;margin:0;flex-shrink:0;box-sizing:border-box}
+#worldChat form input{flex:1}
+#worldChat form button{height:46px}
+#worldChat form[hidden]{display:none}
+#worldChat form label{display:none}
+#worldChat .chat-results{color:#473b79;font-size:14px}
+#worldChat .chat-results>div{display:flex;margin:6px 0;gap:6px}
+#worldChat .chat-results button:first-child{flex:1;text-align:left;font-size:14px}
+#worldChat .chat-results button+button{width:40px;color:#b93956;font-size:18px}
+#worldChat .world-chat-status{font-size:12px;color:#554c75}
+@media(max-width:880px){
+.step-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#app .studio-skills,#app .studio-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+#studioNav button{font-size:12px;padding:8px 4px}
+}
+@media(max-width:680px){
+#studioNav{top:4px;margin-bottom:14px}
+#studioNav button{font-size:10px;flex-direction:column;padding:6px 1px;gap:4px;min-width:0;border-radius:12px}
+#studioNav nav{gap:1px;padding:4px;border-radius:16px}
+#app .studio-welcome,#app .studio-daily{grid-template-columns:1fr;border-radius:24px}
+#app .welcome-copy,#app .daily-copy{padding:22px 20px 4px!important}
+#app .welcome-copy h1,#app .daily-copy h2{font-size:30px;margin:8px 0}
+#app :is(.welcome-copy,.daily-copy) p{font-size:13px}
+#app :is(.welcome-copy,.daily-copy) small{margin:6px 0 12px}
+#app .cosmic-art{min-height:0;height:clamp(188px,54vw,280px)}
+#app .cosmic-art.show-world{height:285px}
+#app .cosmic-art.show-world .world-stage{min-height:215px}
+#app .cosmic-switch{left:10px;bottom:9px}
+#app .cosmic-cover img{object-position:60% 49%}
+.step-links{margin:18px 0}
+.step-links button{padding:12px 9px;gap:8px;border-radius:16px}
+.step-links button>span{width:33px;height:36px;border-radius:11px}
+.step-links svg{width:19px}
+.step-links strong{font-size:13px}.step-links small{font-size:11px}
+#app .studio-section-heading h2{font-size:21px}
+#app .studio-course{padding:12px}
+#app .studio-course .world-mini{height:98px}
+#app .studio-course .course-level{font-size:26px}
+#app .studio-course .course-description{display:none}
+#app .studio-skills .studio-tile{display:grid;grid-template-columns:1fr;padding:13px;gap:10px}
+#app .studio-tile .tile-copy strong{font-size:14px}
+#app .studio-tools{grid-template-columns:1fr}
+#app .studio-page-title h1{font-size:18px}
+#worldAssistant{padding:6px!important;min-width:50px;font-size:0;gap:0;bottom:calc(55px + env(safe-area-inset-bottom,0px))}
+#worldChat{bottom:calc(116px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 128px - env(safe-area-inset-bottom,0px))}
+}
+@media(max-height:540px){#worldChat{bottom:6px;max-height:96dvh}}
+
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#214f3e"></head><body><a class="studio-skip" href="#app">İçeriğe geç / Skip to content</a><div id=gate style="position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto"><div class=card style="max-width:380px;width:100%" id=gc><h1>🦎 Buki</h1><small>Kontrol ediliyor…</small></div></div>
 <!-- BUKI_PLUS_V2 -->
 <script>
@@ -1901,9 +2020,101 @@ const settingsBeforeSupport=studyPreferences;studyPreferences=function(){setting
  function openChat(){if(document.getElementById('worldChat')){closeChat?.();return;}const box=document.createElement('section');box.id='worldChat';box.className='world-chat';box.setAttribute('role','dialog');box.setAttribute('aria-label','buki.AI');box.innerHTML=`<header>${face()}<div><strong>buki.AI</strong><small>${cefr} · ${L('İngilizce yol arkadaşın','Your English companion')}</small></div><button class="quiet" aria-label="${L('Kapat','Close')}">×</button></header><div class="world-chat-log" role="log"><p>${L('Merhaba! Bir kelime, cümle ya da İngilizce sorusu yaz.','Hello! Ask about a word, sentence or English question.')}</p></div><form><label for="worldChatInput">${L('Mesajın','Your message')}</label><div><input id="worldChatInput" maxlength="1500" required autocomplete="off" placeholder="${L('Buki’ye bir şey sor…','buki.AI something…')}"><button type="submit" aria-label="${L('Gönder','Send')}">↑</button></div></form><p class="world-chat-status" role="status"></p>`;document.body.append(box);const launcher=document.getElementById('worldAssistant');launcher?.setAttribute('aria-expanded','true');launcher?.classList.add('portal-active');
  const fx=document.createElement('div');fx.className='buki-portal-fx';fx.setAttribute('aria-hidden','true');fx.innerHTML='<i class="portal-aura"></i><i class="portal-ring ring-a"></i><i class="portal-ring ring-b"></i><i class="portal-ring ring-c"></i>'+Array.from({length:14},(_,i)=>`<i class="portal-spark" style="--angle:${i*137.5}deg;--radius:${65+i%5*24}px;--delay:${i%4*35}ms"></i>`).join('');document.body.append(fx);
  let closing=false,closeTimer,focusTimer;const gentle=reduced();if(!gentle){box.classList.add('portal-enter');fx.classList.add('portal-enter');}else fx.hidden=true;
- const input=box.querySelector('input'),log=box.querySelector('[role=log]'),status=box.querySelector('[role=status]');let controller=null;const history=[];const finish=()=>{clearTimeout(closeTimer);clearTimeout(focusTimer);box.remove();fx.remove();launcher?.classList.remove('portal-active');launcher?.setAttribute('aria-expanded','false');if(closeChat===dismiss)closeChat=null;};
+ const input=box.querySelector('input'),log=box.querySelector('[role=log]'),status=box.querySelector('[role=status]');let controller=null;const account=sessionUser(),level=inCourse?cefr:preferredCourse(),key='buki:threads:v1:'+account+':'+level;
+ const state=localJSON(key,null)||{items:[],memory:true};
+ const essays=(inCourse?pState:BukiCore.derive(courseEvents(level))).essaysList||[];
+ const fresh=()=>({id:crypto.randomUUID(),turns:[],updated:Date.now()});
+ let thread=state.items.find(t=>t.id===state.active)||fresh(),attachment=null,busy=false;
+ const form=box.querySelector('form'),submit=form.querySelector('button');
+ box.querySelector('header small').textContent=level+' · '+L('İngilizce asistanın','English companion');
+ const tools=document.createElement('div');tools.className='chat-tools';log.before(tools);
+ const button=(parent,name,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;parent.append(b);return b};
+ const note=()=>state.memory?L('Hafıza açık · Bu cihazda','Memory on · This device'):L('Yalnız bu sohbet','This chat only');
+ function save(){
+   state.active=thread.id;
+   try{if(account==='guest'||sessionUser()!==account)throw Error();localStorage.setItem(key,JSON.stringify(state));return true}
+   catch{status.textContent=L('Bu cihazda kaydedilemedi.','Could not save on this device.');return false}
+ }
+ function line(text,mine=false){
+   const p=document.createElement('p');p.textContent=text;if(mine)p.className='mine';log.append(p);return p;
+ }
+ function main(){
+   tools.replaceChildren();log.replaceChildren();form.hidden=false;
+   button(tools,L('Geçmiş','History'),()=>library(false));
+   button(tools,L('＋ Yeni','＋ New'),()=>choose(fresh()));
+   button(tools,L('Yazılarım','Essays'),()=>library(true));
+   if(!thread.turns.length)line(L('Merhaba! Bugün neyi merak ediyorsun?','Hi! What are you curious about today?'));
+   for(const turn of thread.turns){line((turn.essay?'📎 '+turn.essay.title+'\n':'')+turn.q,true);line(turn.a)}
+   if(attachment)button(log,'📎 '+attachment.title+' ×',()=>{attachment=null;main()});
+   status.textContent=note();log.scrollTop=log.scrollHeight;
+ }
+ function choose(t){thread=t;attachment=null;input.value='';main();save();input.focus()}
+ function library(writing){
+   if(busy)return;
+   tools.replaceChildren();log.replaceChildren();form.hidden=true;
+   button(tools,L('← Sohbet','← Chat'),main);
+   if(!writing){
+     const memory=button(tools,L('Hafıza: ','Memory: ')+(state.memory?L('Açık','On'):L('Kapalı','Off')),()=>{state.memory=!state.memory;library(false);save()});
+     memory.setAttribute('aria-pressed',String(state.memory));
+   }
+   status.textContent=writing?L('Seçtiğin metin sonraki mesajına eklenir.','Your next message will include the selected essay.'):L('Hafıza açıkken ilgili eski mesajlar yanıta yardımcı olur. Geçmiş bu cihazda saklanır.','Memory uses relevant past messages. History stays on this device.');
+   const search=document.createElement('input');search.type='search';search.placeholder=L('Ara…','Search…');search.setAttribute('aria-label',search.placeholder);log.append(search);
+   const results=document.createElement('div');results.className='chat-results';log.append(results);
+   function list(){
+     results.replaceChildren();
+     const query=search.value.toLocaleLowerCase('tr');
+     for(const item of writing?essays:state.items){
+       const title=writing?(item.topic||item.first):item.turns[0].q;
+       const all=writing?[title,item.first,item.revised]:item.turns.flatMap(t=>[t.q,t.a]);
+       if(!all.join(' ').toLocaleLowerCase('tr').includes(query))continue;
+       const row=document.createElement('div');results.append(row);
+       button(row,title.slice(0,70),()=>{
+         if(!writing)return choose(item);
+         attachment={title:title.slice(0,75),text:(item.revised.trim()||item.first).slice(0,6000)};main();input.focus();
+       });
+       if(!writing){
+        const del=button(row,'×',()=>{
+          if(!confirm(L('Bu sohbet silinsin mi?','Delete this chat?')))return;
+          state.items=state.items.filter(t=>t!==item);
+          if(thread===item){thread=fresh();input.value='';attachment=null}
+          list();save();
+        });del.setAttribute('aria-label',L('Sohbeti sil','Delete chat'));
+       }
+     }
+     if(!results.childElementCount)results.textContent=L('Kayıt bulunamadı.','No results.');
+   }
+   search.oninput=list;list();search.focus();
+ }
+ main();
+ const finish=()=>{clearTimeout(closeTimer);clearTimeout(focusTimer);box.remove();fx.remove();launcher?.classList.remove('portal-active');launcher?.setAttribute('aria-expanded','false');if(closeChat===dismiss)closeChat=null;};
  const dismiss=(immediate=false)=>{controller?.abort();clearTimeout(focusTimer);if(immediate||gentle){finish();return;}if(closing)return;closing=true;box.inert=true;box.classList.remove('portal-enter');fx.classList.remove('portal-enter');void box.offsetWidth;box.classList.add('portal-exit');fx.classList.add('portal-exit');launcher?.focus({preventScroll:true});closeTimer=setTimeout(finish,540);};closeChat=dismiss;
- box.addEventListener('animationend',e=>{if(e.target!==box)return;if(e.animationName==='buki-chat-out')finish();else if(e.animationName==='buki-chat-in')box.classList.remove('portal-enter');});box.querySelector('header button').onclick=()=>{closeChat?.();document.getElementById('worldAssistant')?.focus();};box.onkeydown=e=>{if(e.key==='Escape')box.querySelector('header button').click();};box.querySelector('form').onsubmit=async e=>{e.preventDefault();if(controller||!input.value.trim())return;const message=input.value.trim(),line=document.createElement('p');line.className='mine';line.textContent=message;log.append(line);input.value='';controller=new AbortController();status.textContent=L('Buki düşünüyor…','Buki is thinking…');const timer=setTimeout(()=>controller?.abort(),65000);try{const token=await plusToken();if(!token)throw Error('auth');const r=await fetch(PLUS_SB+'/functions/v1/buki-ai-chat',{method:'POST',headers:{apikey:PLUS_PK,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({message,level:cefr,language:bukiLang,history}),signal:controller.signal});const data=await r.json();if(!r.ok)throw Error(data.error||'unavailable');const reply=document.createElement('p');reply.textContent=data.answer;log.append(reply);history.push({role:'user',content:message},{role:'assistant',content:data.answer});if(history.length>6)history.splice(0,history.length-6);status.textContent=L('AI yanıtları hata içerebilir.','AI responses may contain mistakes.');}catch(error){status.textContent=error.message==='auth'?L('Sohbet için hesabına giriş yap.','Sign in to chat.'):error.message==='rate'?L('İstek sınırına ulaşıldı (dakikada 3, günde 30). Daha sonra yeniden dene.','Request limit reached (3/minute, 30/day). Please try again later.'):L('AI şu an yanıt veremiyor. Mesajını yeniden deneyebilmen için geri koydum.','AI is unavailable. Your message is restored so you can retry.');input.value=message;}finally{clearTimeout(timer);controller=null;log.scrollTop=log.scrollHeight;}};focusTimer=setTimeout(()=>{if(!closing&&box.isConnected&&matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});},gentle?0:850);}
+ box.addEventListener('animationend',e=>{if(e.target!==box)return;if(e.animationName==='buki-chat-out')finish();else if(e.animationName==='buki-chat-in')box.classList.remove('portal-enter');});box.querySelector('header button').onclick=()=>{closeChat?.();document.getElementById('worldAssistant')?.focus();};box.onkeydown=e=>{if(e.key==='Escape')box.querySelector('header button').click();};form.onsubmit=async e=>{
+   e.preventDefault();
+   const message=input.value.trim();
+   if(busy||!message||sessionUser()!==account)return;
+   const history=thread.turns.slice(-8).flatMap(t=>[{role:'user',content:t.q},{role:'assistant',content:t.a.slice(0,1800)}]);
+   const selected=attachment||[...thread.turns].reverse().find(t=>t.essay)?.essay;
+   const terms=message.toLocaleLowerCase('tr').match(/[\p{L}\d]{4,}/gu)||[];
+   const older=thread.turns.slice(0,-8).reverse().concat(state.memory?state.items.filter(t=>t!==thread).flatMap(t=>t.turns.slice().reverse()):[]);
+   const matches=older.map(t=>({t,score:terms.filter(w=>t.q.toLocaleLowerCase('tr').includes(w)).length})).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,3).map(({t})=>t.q.slice(0,360)+' → '+t.a.slice(0,300));
+   if(state.memory&&!matches.length&&older.length&&/önceki|son sohbet|hatırla|last chat|remember/i.test(message))matches.push(older[0].q.slice(0,700));
+   const context=[selected?'Essay: '+selected.title+'\n'+selected.text:'',...matches].join('\n').trim();
+   busy=true;input.disabled=submit.disabled=true;tools.inert=log.inert=true;
+   line(message,true);log.scrollTop=log.scrollHeight;controller=new AbortController();
+   status.textContent=L('Buki düşünüyor…','Thinking…');
+   const timer=setTimeout(()=>controller?.abort(),115000);
+   try{
+     const token=await plusToken();if(!token||sessionUser()!==account)throw Error('auth');
+     const r=await fetch(PLUS_SB+'/functions/v1/buki-ai-chat',{method:'POST',headers:{apikey:PLUS_PK,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({message,level,language:bukiLang,history,context}),signal:controller.signal});
+     const data=await r.json();if(!r.ok||!data.answer)throw Error(data.error||'unavailable');
+     if(sessionUser()!==account||!box.isConnected)return;
+     thread.turns.push({q:message,a:data.answer,essay:attachment});thread.updated=Date.now();
+     state.items=[thread,...state.items.filter(t=>t.id!==thread.id)];
+     input.value='';attachment=null;main();save();
+   }catch(error){
+     main();status.textContent=error.message==='auth'?L('Önce giriş yap.','Please sign in.'):error.message==='rate'?L('İstek sınırına ulaşıldı. Biraz sonra tekrar dene.','Rate limit reached. Try again later.'):L('Yanıt gelmedi. Tekrar gönderebilirsin.','No reply. You can retry.');
+   }finally{clearTimeout(timer);controller=null;busy=false;input.disabled=submit.disabled=false;tools.inert=log.inert=false;if(!closing&&box.isConnected)input.focus({preventScroll:true})}
+ };focusTimer=setTimeout(()=>{if(!closing&&box.isConnected&&matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});},gentle?0:850);}
  async function mount(host){stop();const version=generation;host.querySelector('.world-wave').onclick=()=>{sceneAPI?.wave();host.classList.remove('waving');void host.offsetWidth;host.classList.add('waving');say(L('Merhaba! Bugün birlikte ne öğrenelim? 🦎','Hello! What shall we learn today? 🦎'));};let simple=localJSON('bukiWorldSimple',false)||navigator.connection?.saveData;host.querySelector('.world-quality').onclick=()=>{localStorage.setItem('bukiWorldSimple',JSON.stringify(!simple));if(host.closest('.world-wardrobe'))bukiGrowth();else if(inCourse)hub();else coursePortal();};host.querySelector('.world-quality').textContent=simple?L('3D görünüm','3D view'):L('Sade görünüm','Simple view');if(simple)return;
   try{loadPromise ||= import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js');const T=await loadPromise;if(version!==generation||!host.isConnected)return;createScene(T,host);}catch{host.dataset.renderer='fallback';}
  }
@@ -2534,6 +2745,9 @@ const BUKI_LIFE={
 /* Historical features are grouped where old commits only recorded file uploads. */
 (function(){
  const releases=[
+ ['2026-12-13','Buki · Navigator',[
+ ['Dersine tek dokunuşla devam et. Arama ve hızlı bağlantılarla etkinlikleri bul.','Resume lessons directly and use bilingual search and shortcuts.'],
+ ['buki.AI daha kısa cevap verir. Bu cihazda sohbet geçmişini ara, hafızayı yönet veya defterinden bir yazı seç.','buki.AI gives shorter answers. Search chats on this device, manage memory or attach a saved essay.']]],
  ['2026-12-13','Buki · Starlight',[
  ['Giriş, dersler ve macera kartları yenilendi. Ana sayfada Buki ile 3D dünya arasında geçiş yapabilirsin.','Refreshed sign-in, lessons and adventures. Switch between Buki and the 3D world on your home screen.'],
  ['Doğru cevaplara ve seviye atlamaya hareket ayarlarına duyarlı kutlamalar eklendi.','New celebrations for correct answers and level-ups respect reduced motion.']]],
@@ -2630,7 +2844,7 @@ const BUKI_LIFE={
    function display(active){
      art.classList.toggle('show-world',active);
      btn.setAttribute('aria-pressed',String(active));
-     btn.textContent=active?L('← Buki’ye dön','← Back to Buki'):L('3D dünyayı aç ↗','Explore in 3D ↗');
+     btn.textContent=active?L('← Buki’ye dön','← Back to Buki'):L('3D dünyayı aç','Explore in 3D');
    }
    display(false);
    btn.onclick=e=>{
@@ -2644,6 +2858,86 @@ const BUKI_LIFE={
      art.style.setProperty('--cy',((e.clientX-b.left)/b.width-.5)*12+'deg');
    };
    art.onpointerleave=()=>{art.style.removeProperty('--cx');art.style.removeProperty('--cy')};
+ };
+})();
+
+// Compact navigation and a course-aware activity finder
+;(()=>{
+ const prev=window.BukiDesign.afterRender;
+ function launch(fn){
+   if(!inCourse)openCourse(preferredCourse());
+   fn();
+   window.scrollTo(0,0);
+ }
+ function findActivity(){
+   const d=document.createElement('dialog');
+   d.className='activity-finder';
+   const level=inCourse?cefr:preferredCourse();
+   d.innerHTML='<div><strong>'+level+' · '+L('Etkinlik bul','Find an activity')+'</strong><button aria-label="'+L('Kapat','Close')+'">×</button></div><input type="search" aria-label="'+L('Ara','Search')+'" placeholder="'+L('Kelime, writing, sınav…','Vocabulary, writing, exam…')+'"><section></section>';
+   const input=d.querySelector('input'),list=d.querySelector('section');
+   const actions=[
+     ['calendar','Günlük plan','Daily plan',dailyPlan],['book','Kelime bahçesi','Vocabulary',home],
+     ['puzzle','Gramer','Grammar',gr],['pen','Yazma defteri','Writing',writingNotebook],
+     ['leaf','Okuma','Reading',rd],['headphones','Dinleme ve dikte','Listening',listening],
+     ['chat','Konuşma','Speaking',speaking],['spark','Yanlışlarım','Error clinic',errorClinic],
+     ['chart','Eksiklerim','Progress',dashboard],['book','Kelimelerim','Saved words',savedWords],
+     ['puzzle','Kelime birliktelikleri','Collocations',reviewHome],['pen','Deneme sınavı','Mock exam',mockHome],
+     ['path','Üniteler','Units',unitHome],['chat','Diyaloglar','Dialogues',dialogueHome],
+     ['book','Hikâye','Story',storyStart],['calendar','Haftalık rapor','Weekly report',weeklyReport],
+     ['clock','Kalıcılık kontrolü','Recall',retentionHome],['leaf','Buki ve temalar','Themes',rewardRoom]
+   ];
+   const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
+   function show(){
+     list.replaceChildren();
+     for(const [icon,tr,en,fn] of actions){
+       if(!clean(tr+' '+en).includes(clean(input.value.trim())))continue;
+       const b=document.createElement('button');b.innerHTML=studioIcon(icon)+L(tr,en)+'<span>↗</span>';
+       b.onclick=()=>{d.close();launch(fn)};list.append(b);
+     }
+     if(!list.childElementCount)list.textContent=L('Başka bir sözcük dene.','Try another keyword.');
+   }
+   input.oninput=show;input.onkeydown=e=>{if(e.key==='Enter')list.querySelector('button')?.click()};
+   d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();
+   document.body.append(d);show();d.showModal();input.focus();
+ }
+ window.BukiDesign.afterRender=function(){
+   prev();const nav=document.querySelector('.studio-nav');
+   if(!nav)return;
+   nav.children[1].querySelector('span').textContent=L('Çalış','Study');
+   const btn=document.createElement('button');
+   btn.innerHTML='<svg class="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>'+L('Ara','Search')+'</span>';
+   btn.onclick=findActivity;nav.children[1].after(btn);
+   const portal=app.querySelector('.studio-portal'),hubPage=app.querySelector('.studio-home');
+   if(!portal&&!hubPage)return;
+   const level=portal?preferredCourse():cefr,events=courseEvents(level),course=COURSE_BANKS[level];
+   const state=portal?BukiCore.derive(events):pState,units=BukiLearning.units(events,course),passed=units.filter(u=>u.passed).length;
+   const resume=BukiJourney.lastResume(PE,level),next=(resume?.route==='unit'?course.units[resume.unit]:null)||units.find(u=>!u.passed)||units[0];
+   const hero=app.querySelector('.studio-welcome,.studio-daily'),copy=hero.firstElementChild;
+   const title=hubPage?hubPage.querySelector('.studio-resume h2').textContent:window.BukiWorlds.worlds[level][bukiLang];
+   copy.innerHTML='<span class="studio-kicker">'+studioIcon('book')+level+' · '+(portal?L('SEÇİLİ BÖLÜM','YOUR COURSE'):L('SIRADAKİ ADIM','NEXT STEP'))+'</span><'+(portal?'h1':'h2')+'>'+esc(title)+'</'+(portal?'h1':'h2')+'><p>'+esc(portal?L(next.tr,next.en):hubPage.querySelector('.studio-resume p').textContent)+'</p><div class="unit-meter"><span style="width:'+passed/units.length*100+'%"></span></div><small>'+passed+' / '+units.length+' '+L('ünite tamamlandı','units complete')+'</small><button class="studio-primary light">'+(events.some(e=>e.kind==='answer')||resume?L('Devam et','Continue'):L('Derse başla','Start lesson'))+studioIcon('arrow')+'</button>';
+   copy.querySelector('button').onclick=()=>launch(resumeTask);
+   if(hubPage){
+     const sync=document.createElement('small');sync.className='daily-sync';sync.dataset.sync='';sync.textContent=syncMessage();hubPage.querySelector('.studio-page-title>div').append(sync);
+     hubPage.querySelector('.studio-resume').remove();
+   }
+   const links=document.createElement('div');links.className='step-links';
+   for(const [icon,name,hint,fn] of [
+     ['calendar',L('Bugünkü plan','Daily plan'),L('15 dakika','15 minutes'),dailyPlan],
+     ['clock',L('Tekrar','Review'),state.due.length?state.due.length+L(' bekliyor',' due'):L('Hata kliniği','Error clinic'),state.due.length?startDue:errorClinic],
+     ['chart',L('İlerlemem','Progress'),L('Konu analizi','By topic'),dashboard],
+     ['spark',L('Macera','Adventures'),L('Oyunlar','Games'),()=>app.querySelector('.expeditions-entry button')?.click()]
+   ]){
+     const b=document.createElement('button');b.innerHTML='<span>'+studioIcon(icon)+'</span><div><strong>'+name+'</strong><small>'+hint+'</small></div>';
+     b.onclick=()=>launch(fn);links.append(b);
+   }
+   hero.after(links);
+   if(portal){
+     portal.querySelector('.studio-section-heading h2').textContent=L('Bölümler','Courses');
+     portal.querySelector('.course-current')?.closest('button').classList.add('picked');
+   }else{
+     const heading=hubPage.querySelector('.studio-section-heading');
+     links.after(heading,hubPage.querySelector('.studio-skills'));
+   }
  };
 })();
 

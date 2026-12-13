@@ -1,5 +1,5 @@
 /* Only public same-origin app assets are cached, never sessions or API responses. */
-const CACHE='buki-shell-v64-starlight';
+const CACHE='buki-shell-v65-navigator';
 const ASSETS=['./buki-orbit.webp','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('buki-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
