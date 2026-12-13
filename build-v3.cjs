@@ -7,7 +7,7 @@ replaceOnce('<body>', '<body><a class="studio-skip" href="#app">İçeriğe geç 
 replaceOnce('<div id="app">', '<div id="app" tabindex="-1">');
 replaceOnce('app.innerHTML=h;localize(app)', 'app.innerHTML=h;localize(app);window.BukiDesign?.afterRender()');
 replaceOnce('<script>','<script>\n'+read('level-engine.js')+'\n'+read('learning-engine.js')+'\n'+read('journey-engine.js')+'\n');
-replaceOnce('</style></head>',read('courses.css')+'\n'+read('learning-ui.css')+'\n'+read('polish.css')+'\n'+read('journey.css')+'\n'+read('studio.css')+'\n'+read('support.css')+'\n'+read('world.css')+'\n'+read('adventure.css')+'\n'+read('life.css')+'\n</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#214f3e"></head>');
+replaceOnce('</style></head>',read('courses.css')+'\n'+read('learning-ui.css')+'\n'+read('polish.css')+'\n'+read('journey.css')+'\n'+read('studio.css')+'\n'+read('support.css')+'\n'+read('world.css')+'\n'+read('adventure.css')+'\n'+read('life.css')+'\n'+read('cosmos.css')+'\n</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#214f3e"></head>');
 replaceOnce('<header>', '<div class="brand-line"><div class="brand-word">buki<span>.</span></div><span class="brand-note">YOUR DAILY ENGLISH COMPANION</span></div><header>');
 html=html.replaceAll('Buki 2.1','Buki 4.0');
 // Restore the header's existing --cham feedback binding on every cosmetic avatar.
@@ -68,13 +68,13 @@ let speaking=plus.slice(speakingStart,speakingEnd).replaceAll('90-seconds','cour
 plus=plus.slice(0,speakingStart)+speaking+plus.slice(speakingEnd);
 const start=html.indexOf('/* Personal learning workspace.'),end=html.indexOf('\nhub();',start);
 if(start<0||end<0)throw Error('Could not locate integration boundary');
-html=html.slice(0,start)+plus+'\n'+read('curriculum.js')+'\n'+read('course-ui.js')+'\n'+read('learning-content.js')+'\n'+read('learning-ui.js')+'\n'+read('dialogues.js')+'\n'+read('polish.js')+'\n'+read('expansion-content.js')+'\n'+read('stories.js')+'\n'+read('sentences.js')+'\n'+read('journey-ui.js')+'\n'+read('community-ui.js')+'\n'+read('offline-ui.js')+'\n'+read('studio-ui.js')+'\n'+read('support-ui.js')+'\n'+read('world-ui.js')+'\n'+read('ai-learning.js')+'\n'+read('adventure-content.js')+'\n'+read('adventure-ui.js')+'\n'+read('life-content.js')+'\n'+read('life-ui.js')+'\n'+read('release-notes.js')+'\n'+html.slice(end);
+html=html.slice(0,start)+plus+'\n'+read('curriculum.js')+'\n'+read('course-ui.js')+'\n'+read('learning-content.js')+'\n'+read('learning-ui.js')+'\n'+read('dialogues.js')+'\n'+read('polish.js')+'\n'+read('expansion-content.js')+'\n'+read('stories.js')+'\n'+read('sentences.js')+'\n'+read('journey-ui.js')+'\n'+read('community-ui.js')+'\n'+read('offline-ui.js')+'\n'+read('studio-ui.js')+'\n'+read('support-ui.js')+'\n'+read('world-ui.js')+'\n'+read('ai-learning.js')+'\n'+read('adventure-content.js')+'\n'+read('adventure-ui.js')+'\n'+read('life-content.js')+'\n'+read('life-ui.js')+'\n'+read('release-notes.js')+'\n'+read('cosmos.js')+'\n'+html.slice(end);
 html=html.replaceAll('${unitStates().filter(u=>u.passed).length}/4','${unitStates().filter(u=>u.passed).length}/${unitStates().length}');
 html=html.replace('${q.o.map((o,k)=>`<button class=opt data-assess=${k}>${esc(o)}</button>`).join(\'\')}</div><p id=assessmentFeedback', '${q.o.map((o,k)=>`<button class=opt data-assess=${k}>${esc(o)}</button>`).join(\'\')}</div>${record?reportButton(q):\'\'}<p id=assessmentFeedback');
 html=html.replaceAll('BUKI 3.0','BUKI 4.0').replaceAll('Upper-Int Kelime Bahçesi','${cefr} Kelime Bahçesi');
 html=html.replaceAll('sh(W).slice(0,10)','freshWords(10)').replaceAll('sh(W).slice(0,20)','freshWords(20)');
 html=html.replaceAll('Buki 4.0','Buki 5.3').replaceAll('BUKI 4.0','BUKI 5.3');
-for(const name of ['sw.js','manifest.webmanifest','icon-192.png','icon-512.png'])if(fs.existsSync(path.join(__dirname,name)))fs.copyFileSync(path.join(__dirname,name),path.join(__dirname,'dist',name));
+for(const name of ['buki-orbit.webp','sw.js','manifest.webmanifest','icon-192.png','icon-512.png'])if(fs.existsSync(path.join(__dirname,name)))fs.copyFileSync(path.join(__dirname,name),path.join(__dirname,'dist',name));
 fs.writeFileSync(path.join(__dirname,'index.html'),html);fs.writeFileSync(path.join(__dirname,'dist/index.html'),html);
 // Local UI fixture omits account-only network scripts; never ship this fixture.
 let qa=html.replace(/<script>\s*\(\(\)=>\{\s*const SB=.*?<\/script>/gs,'').replace(/<div id=gate.*?<\/div><\/div>/s,'');

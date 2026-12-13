@@ -1,6 +1,9 @@
 /* Historical features are grouped where old commits only recorded file uploads. */
 (function(){
  const releases=[
+ ['2026-12-13','Buki · Starlight',[
+ ['Giriş, dersler ve macera kartları yenilendi. Ana sayfada Buki ile 3D dünya arasında geçiş yapabilirsin.','Refreshed sign-in, lessons and adventures. Switch between Buki and the 3D world on your home screen.'],
+ ['Doğru cevaplara ve seviye atlamaya hareket ayarlarına duyarlı kutlamalar eklendi.','New celebrations for correct answers and level-ups respect reduced motion.']]],
  ['2026-11-17','Kasabada yeni hikâyeler',[
  ['A1–B2 için ayrı üçer bölümlük etkileşimli dizi eklendi: sahneler, rol seçimi, anlama soruları ve kaldığın yerden devam.','Added three interactive episodes per A1–B2 course, with scenes, role choices, comprehension and saved progress.'],
  ['Mesaj, takvim ve teslimat uygulamalarını birbirine bağlayan İngilizce telefon simülatörü eklendi.','Added an English phone simulator linking messages, calendar and delivery tasks.'],
