@@ -1,0 +1,42 @@
+/* Seasonal theme — remove both winter includes to disable. */
+.winter-sky,.winter-powder,.winter-strand,.winter-friends{pointer-events:none!important;user-select:none}
+.winter-sky,.winter-powder{position:fixed;inset:0;overflow:hidden;z-index:100002}
+.winter-sky i,.winter-powder i{position:absolute;display:block;aspect-ratio:1;border-radius:50%;background:white;box-shadow:inset 0 -1px 1px #bfebff,0 1px 3px #4778b05c}
+.winter-sky i{top:-12px;opacity:.78;animation:winter-fall linear infinite}
+.winter-sky i:nth-child(3n){filter:blur(1px)}
+.winter-powder i:nth-child(even){border-radius:35% 65% 70% 42%}
+@keyframes winter-fall{0%{transform:translate3d(-8px,0,0)}38%{transform:translate3d(20px,39vh,0)}72%{transform:translate3d(-14px,74vh,0)}100%{transform:translate3d(12px,105vh,0)}}
+button[data-frost=static]{position:relative}
+button[data-frost]::before{content:"";display:block;position:absolute;z-index:5;top:-6px;left:8px;right:8px;height:9px;pointer-events:none;background:url('./snowcap.svg') repeat-x bottom left;background-size:124px 9px;filter:drop-shadow(0 1px 1px #5697b85e);border-radius:6px 6px 3px 3px;transform-origin:center bottom;animation:winter-build 7s ease-out both}
+button[data-frost][data-shelf]::before{top:-1px;height:8px}
+button[data-frost][data-cleared]::before{animation:none;transform:scaleY(0)}
+@keyframes winter-build{from{transform:scaleY(.08)}to{transform:scaleY(1)}}
+[data-winter] .brand-word,[data-winter] .cosmic-login>strong{position:relative;width:fit-content;overflow:visible}
+[data-winter] .cosmic-login>strong{margin:auto}
+[data-winter] .brand-word:before,[data-winter] .cosmic-login>strong:before{content:'';position:absolute;left:-.39em;top:-.29em;width:.96em;height:.77em;transform:rotate(-18deg);background:url('./winter-hat.svg') center/contain no-repeat;pointer-events:none}
+[data-winter] .brand-word span,[data-winter] .cosmic-login strong span{color:#ff536a}
+[data-winter] body main{padding-top:16px}
+[data-winter] #studioNav button[aria-current]{background:linear-gradient(#148472,#096556);box-shadow:0 3px #064d44}
+[data-winter] #app :is(.studio-daily,.studio-welcome){background:linear-gradient(115deg,#092d39,#104254 32%,#191941 64%);border-color:#54918e;box-shadow:0 5px #113c49,0 16px 34px #18476124}
+[data-winter] #app :is(.daily-copy,.welcome-copy) .studio-kicker{color:#abeede}
+[data-winter] #app :is(.daily-copy,.welcome-copy) .studio-primary,[data-winter] #gate #gc button[data-a=go]{background:linear-gradient(#e13a54,#bc193e)!important;color:white!important;box-shadow:0 5px #8a1232,0 8px 22px #ea284328}
+[data-winter] .unit-meter span{background:#ffd57e}
+[data-winter] #gate{background:radial-gradient(ellipse at 30% 42%,#244373,transparent 55%),linear-gradient(135deg,#083f42,#150f34)!important}
+[data-winter] #gate #gc{background:linear-gradient(145deg,#143d4ffa,#16203ffa)}
+.winter-strand{position:absolute;inset:0 0 auto;display:flex;justify-content:space-around;height:28px;z-index:6;overflow:hidden}
+.winter-strand:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 14px at 50% 0,transparent 88%,#18322f 92% 98%,transparent 100%) 0 0/27.78% 16px repeat-x}
+.winter-strand i{position:relative;top:var(--drop);width:8px;height:12px;border-radius:45% 45% 55% 55%;color:#ff6576;background:radial-gradient(circle at 35% 32%,white,currentColor 55%);box-shadow:0 0 10px currentColor;animation:winter-glow 2.4s ease-in-out alternate infinite}
+.winter-strand i:before{content:'';position:absolute;bottom:90%;left:2px;width:4px;height:5px;background:#235050}
+.winter-strand i:nth-child(4n+2){color:#ffd76b}.winter-strand i:nth-child(4n+3){color:#6cffc3}.winter-strand i:nth-child(4n){color:#8fdcff}
+@keyframes winter-glow{to{filter:brightness(1.32);box-shadow:0 0 15px currentColor}}
+.winter-friends{position:absolute;bottom:0;right:1%;width:clamp(98px,13vw,152px);aspect-ratio:1.3;background:url('./winter-friends.svg') center bottom/contain no-repeat;z-index:3}
+:has(>.show-world)>.winter-friends{display:none}
+[data-winter] #app .welcome-copy,[data-winter] #app .daily-copy{padding-top:42px!important}
+[data-winter] .cosmic-login{padding-top:30px}
+@media(max-width:680px){.winter-friends{width:88px}.winter-sky i:nth-child(even){display:none}.winter-strand i{height:9px;width:6px}[data-winter] #app .welcome-copy,[data-winter] #app .daily-copy{padding-top:34px!important}[data-winter] .cosmic-login{padding-top:20px}}
+@media(prefers-reduced-motion:reduce){.winter-sky{display:none}.winter-strand i,button[data-frost]::before{animation:none}}
+:is(.focus-mode,body[data-motion=off]) .winter-sky,.focus-mode .winter-friends,.focus-mode .winter-strand,.focus-mode button[data-frost]::before{display:none}
+@media print{.winter-sky,.winter-powder,.winter-friends,.winter-strand,button[data-frost]::before{display:none}}
+[data-winter] body:has(#gate)>[aria-label="Language / Dil"] button[aria-pressed=false]{color:white;background:#12364d}
+#gate>.winter-strand{right:180px}
+@media(max-width:680px){#gate>.winter-strand i:nth-child(even){display:none}}
