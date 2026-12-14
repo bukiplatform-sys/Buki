@@ -162,3 +162,32 @@ body main .brand-word{font-size:34px;line-height:1}
 #worldChat{bottom:calc(116px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 128px - env(safe-area-inset-bottom,0px))}
 }
 @media(max-height:540px){#worldChat{bottom:6px;max-height:96dvh}}
+
+#worldChat.wide{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-height:100dvh;border-radius:0;z-index:100010;padding:env(safe-area-inset-top) max(0px,calc((100vw - 900px)/2)) env(safe-area-inset-bottom);background:#fcfcff}
+#worldChat.wide .world-chat-log{height:auto;flex:1;padding:22px}
+#worldChat.wide .world-chat-log p{max-width:min(85%,730px);font-size:16px}
+#worldChat header button{min-width:34px;margin:0;padding:6px;line-height:1;font-size:22px}
+#worldChat header button:first-of-type{order:3}
+#worldChat header>div{flex:1}
+#worldChat header small{display:block;font-size:11px;color:#60557e}
+#worldChat .chat-tools{gap:4px;padding:7px;flex-wrap:wrap}
+#worldChat .chat-tools button{padding:6px;flex:auto;font-size:12px}
+#worldChat .world-chat-log>*{flex-shrink:0}
+#worldChat .world-chat-log{overscroll-behavior:contain;min-height:110px}
+#worldChat .world-chat-log p{overflow-x:auto;box-sizing:border-box}
+#worldChat .world-chat-log .ai-ops{display:flex;gap:6px;align-self:start;margin-top:-9px}
+#worldChat .world-chat-log .ai-ops.own{align-self:end}
+#worldChat .ai-ops button{background:transparent;font-size:11px;min-height:32px;padding:4px 6px;color:#594884}
+#worldChat .chat-results>div button+button{color:#6149b5;width:36px;padding:4px}
+#worldChat .chat-results>div button:last-child:not(:first-child){color:#a03447}
+#worldChat table{border-collapse:collapse;white-space:normal;font-size:13px}
+#worldChat td,#worldChat th{border:1px solid #d0cae5;padding:7px;text-align:left;min-width:72px}
+#worldChat code{background:#ded8fc;color:#38295c;border-radius:4px;padding:2px 4px}
+#worldChat.ai-thinking header .clay-face{animation:think-buki 1.3s ease-in-out infinite;filter:drop-shadow(0 6px 5px #6742ce42)}
+#worldChat.ai-thinking .world-chat-log p:last-child{letter-spacing:5px;color:#5b41c3;font-weight:900;font-size:20px}
+@keyframes think-buki{0%,100%{transform:perspective(150px) rotateY(-24deg) rotateZ(-6deg)}50%{transform:perspective(150px) translateY(-5px) rotateY(26deg) rotateZ(7deg)}}
+#app button.ai-ask{color:var(--studio-strong);border:1px solid var(--line);background:var(--card);padding:10px 15px;margin-top:12px}
+body:has(#worldChat.wide){overflow:hidden}
+@media(max-width:540px){#worldChat:not(.wide){bottom:max(10px,env(safe-area-inset-bottom));max-height:calc(100dvh - 28px);z-index:100005}#worldChat header{padding:9px 12px;gap:6px}#worldChat .chat-tools button{font-size:11px}#worldChat .world-chat-log{height:43dvh}#worldChat .world-chat-status{margin:0;padding-bottom:8px}}
+@media(max-height:460px){#worldChat{overflow:auto}#worldChat header{padding:4px 10px}#worldChat .world-chat-log{min-height:80px}#worldChat form{padding:6px 12px}}
+

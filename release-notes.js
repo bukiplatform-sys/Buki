@@ -1,6 +1,9 @@
 /* Historical features are grouped where old commits only recorded file uploads. */
 (function(){
  const releases=[
+ ['2026-12-14','buki.AI · Hafıza Merkezi',[
+ ['Sohbetlerin ve notların cihazlar arasında eşitlenir. Analizi ve soru bağlamını Hafıza Merkezi’nden yönet.','Sync conversations and notes across devices. Manage analytics and question context in Memory Center.'],
+ ['Yanıtları akış halinde gör, dinle, alıntıla ve yeniden oluştur. Sohbetleri sabitle, adlandır veya tam ekrana geç.','Stream, listen, quote and regenerate responses. Pin, rename or expand chats.']]],
  ['2026-12-13','Buki · Navigator',[
  ['Dersine tek dokunuşla devam et. Arama ve hızlı bağlantılarla etkinlikleri bul.','Resume lessons directly and use bilingual search and shortcuts.'],
  ['buki.AI daha kısa cevap verir. Bu cihazda sohbet geçmişini ara, hafızayı yönet veya defterinden bir yazı seç.','buki.AI gives shorter answers. Search chats on this device, manage memory or attach a saved essay.']]],
@@ -61,3 +64,4 @@
  function show(){plusRender(backBar(L('Güncelleme notları','Update notes'))+`<div class="card"><span class=studio-kicker>BUKI · CHANGELOG</span><h1>${L('Buki’nin gelişim günlüğü','Buki’s development journal')}</h1><p>${L('İlk sürümlerden bugüne yayına alınan geliştirmeler ve düzeltmeler. En yeni kayıtlar üstte; kesin tarihi olmayan eski toplu güncellemeler dönem ve konu başlığıyla gösterilir.','Published improvements and fixes from the first versions to today. Newest entries come first; older bulk updates without exact release dates are grouped by period and topic.')}</p><div class=release-list>${releases.map(([date,title,items])=>`<article class=release-entry><time>${date}</time><h2>${esc(title)}</h2><ul>${items.map(x=>`<li>${esc(L(...x))}</li>`).join('')}</ul></article>`).join('')}</div></div>`,'release-notes');}
  const settings=studyPreferences;studyPreferences=function(){settings();app.insertAdjacentHTML('beforeend',`<div class=card><h2>${L('Buki’de neler yeni?','What’s new in Buki?')}</h2><p>${L('Yeni oyunları, geliştirmeleri ve geçmiş düzeltmeleri incele.','Explore new games, improvements and previous fixes.')}</p><button id=openReleaseNotes>${L('Güncelleme notları','Update notes')} ↗</button></div>`);document.getElementById('openReleaseNotes').onclick=show;};window.BukiStudyPreferences=studyPreferences;window.BukiReleaseNotes=show;
 })();
+
