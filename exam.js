@@ -21,7 +21,7 @@ function page(title,body,back=home){
 }
 const keys=['IELTS','TOEFL','PAE'];
 function center(){
- page(L('Sınav merkezi','Exam centre'),'<p>'+L('Hedefini seç. buki.AI her çalışmada yeni sorular hazırlar.','Pick your goal. buki.AI creates fresh questions each time.')+'</p><div class="ex-grid">'+keys.map((k,i)=>button(k,'<i>'+['🎓','🌐','🏛️'][i]+'</i><b>'+names[k]+'</b><small>'+['Academic · 4 skills','2026 · 4 skills','Stage II · A + B'][i]+'</small><strong>↗</strong>','ex-tile')).join('')+'</div>');
+ page(L('Sınav merkezi','Exam centre'),'<p>'+L('Hedefini seç. Hazır dinleme kayıtları ve buki.AI alıştırmaları.','Pick your goal. Recorded listening sets and buki.AI practice.')+'</p><div class="ex-grid">'+keys.map((k,i)=>button(k,'<i>'+['🎓','🌐','🏛️'][i]+'</i><b>'+names[k]+'</b><small>'+['Academic · 4 skills','2026 · 4 skills','Stage II · A + B'][i]+'</small><strong>↗</strong>','ex-tile')).join('')+'</div>');
  keys.forEach(k=>on(k,()=>menu(k)));
 }
 const logKey=k=>'exams:v1:'+sessionUser()+':'+k;
@@ -30,11 +30,25 @@ function menu(k){
  const notes={IELTS:'Listening → Reading → Writing → Speaking',TOEFL:'2026 · '+L('Sabit soru sayılı prova; adaptif değildir.','Fixed practice form, not adaptive.'),PAE:'A · Reading, Listening, Grammar, Vocabulary<br>B · Writing, Speaking'};
  page(names[k],'<p>'+notes[k]+'</p>'+button('full',L('Süreli tam deneme','Timed mock exam')+'　·　'+rows.reduce((s,r)=>s+r[5],0)+' min →','primary')+
  (k==='PAE'?'<div class="ex-line">'+button('A','A · '+L('Test','Test'))+button('B','B · Writing & Speaking')+'</div>':'')+
- '<h2>'+L('Beceri çalış','Skill practice')+'</h2><div class="ex-grid">'+skills.map(s=>button(s,s+' ↗')).join('')+'</div><p>'+L('Özgün alıştırmalar ve yaklaşık süreler. Sonuçlar resmî sınav puanı değildir. Her set başladığında hazırlanır.','Original practice, approximate timing and unofficial results. Each set is generated when you start it.')+'</p>'+
+ '<h2>'+L('Beceri çalış','Skill practice')+'</h2><div class="ex-grid">'+skills.map(s=>button(s,s+' ↗')).join('')+'</div><p>'+L('Özgün alıştırmalar ve yaklaşık süreler. Sonuçlar resmî sınav puanı değildir. Listening kayıtları ve soruları hazırdır.','Original practice, approximate timing and unofficial results. Listening uses recorded sets with matching questions.')+'</p>'+
  (past.length?'<h2>'+L('Bu cihazdaki sonuçlar','Results on this device')+'</h2>'+past.map(t=>'<p>'+esc(t)+'</p>').join(''):''),center);
  on('full',()=>start(k));
- for(const s of skills)on(s,()=>start(k,s));
+ for(const s of skills)on(s,()=>s==='Listening'?library(k):start(k,s));
  if(k==='PAE')for(const part of ['A','B'])on(part,()=>start(k,part));
+}
+const audioKey=(exam,row,group)=>exam[0].toLowerCase()+row+group;
+function library(k){
+ const tracks=[];
+ plans[k].forEach(([skill,n,design,kind,groups],row)=>{
+  if(skill!=='Listening')return;
+  for(let g=0;g<groups;g++){
+   const key=audioKey(k,row,g),d=BukiRecordings[key];
+   tracks.push(button(key,'<b>▶ '+esc(d.title)+'</b><br><small>'+Math.floor(d.seconds/60)+':'+String(d.seconds%60).padStart(2,'0')+' · '+n+L(' soru',' questions')+'</small>','ex-tile'));
+  }
+ });
+ page(names[k]+' · Listening','<p>'+L('Bir kayıt seç veya tümünü sırayla çöz.','Pick a recording or practise all sets in order.')+'</p>'+button('all',L('Tümünü çöz','Play all')+' · '+tracks.length,'primary')+'<div class="ex-grid">'+tracks.join('')+'</div>',()=>menu(k));
+ on('all',()=>start(k,'Listening'));
+ find('.ex-grid').querySelectorAll('button').forEach(b=>b.onclick=()=>start(k,'Listening',null,b.dataset.ex));
 }
 async function api(params,signal){
  const token=await plusToken();
@@ -45,11 +59,15 @@ async function api(params,signal){
 }
 const normalize=s=>s.trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
 window.speaking=topic=>start('Buki','Speaking',topic);
-function start(exam,mode='',topic){
- const list=[],results=[],quick=!!mode&&!['A','B'].includes(mode),solo=exam==='Buki',exit=()=>solo?home():menu(exam);
+function start(exam,mode='',topic,selection){
+ const list=[],results=[],quick=!!mode&&!['A','B'].includes(mode),solo=exam==='Buki',exit=()=>solo?home():mode==='Listening'?library(exam):menu(exam);
  plans[exam].forEach(([skill,n,design,kind,groups,min],row)=>{
   if(mode&&mode!==skill&&!(exam==='PAE'&&mode===(row<4?'A':'B')))return;
-  for(let group=0;group<(quick?1:groups);group++)list.push({params:{exam,row,group,quick},skill,kind,limit:solo?courseConfig().speak:Math.round(min*60/groups)});
+  const recorded=skill==='Listening'||kind==='repeat';
+  for(let group=0;group<(quick&&!recorded?1:groups);group++){
+   const key=audioKey(exam,row,group);
+   if(selection&&selection!==key)continue;
+   list.push({recorded,key,params:{exam,row,group,quick},skill,kind,limit:solo?courseConfig().speak:Math.round(min*60/groups)});}
  });
  let pos=0;
  async function next(){
@@ -59,6 +77,11 @@ function start(exam,mode='',topic){
    page(names[exam],'<h2>'+L('Çalışma tamamlandı','Practice complete')+'</h2><p>'+esc(summary)+'</p>'+button('done',L('Bitir','Finish'),'primary'),exit);on('done',exit);return;
   }
   const step=list[pos],title=names[exam]+(solo?'':' · '+step.skill);
+  if(step.recorded){
+   const packet=BukiRecordings[step.key];
+   show(step,{...packet,items:packet.items.map(item=>item.options?{...item,options:sh(item.options)}:item)},title);
+   return;
+  }
   const signal=page(title,'<p role="status" class="ex-wait">✦ buki.AI · '+L('Yeni set hazırlanıyor…','Preparing your set…')+'</p>',exit);
   try{
    const data=solo&&topic?{title:topic[0],items:[{prompt:topic[1]}]}:await api(step.params,signal);
@@ -68,7 +91,7 @@ function start(exam,mode='',topic){
  function show({params,skill,kind,limit},data,title){
   const speak=['repeat','talk'].includes(kind),open=speak||kind==='write',listen=skill==='Listening'||kind==='repeat';
   const signal=page(title,`<div class="ex-line"><b>${pos+1} / ${list.length} · ${esc(data.title)}</b><time></time></div><progress max="${list.length}" value="${pos+1}"></progress>
-  ${listen?(data.audio?'<audio controls src="data:audio/mpeg;base64,'+data.audio+'"></audio>':button('play','▶ '+L('Dinle · Cihaz sesi','Listen · Device voice'))+'<small id="voiceStatus"></small>')+'<details><summary>'+L('Dinleme metni','Transcript')+'</summary><p lang="en">'+esc(data.text)+'</p></details><textarea aria-label="Notes" placeholder="'+L('Notların','Notes')+'"></textarea>':data.text?'<article lang="en">'+esc(data.text)+'</article>':''}
+  ${listen?'<audio controls preload="metadata" playsinline src="./'+esc(data.file)+'"></audio><small id="voiceStatus" role="status"></small><details '+(quick?'':'hidden')+'>'+'<summary>'+L('Dinleme metni','Transcript')+'</summary><p lang="en">'+esc(data.text)+'</p></details><textarea aria-label="Notes" placeholder="'+L('Notların','Notes')+'"></textarea>':data.text?'<article lang="en">'+esc(data.text)+'</article>':''}
   ${speak?'<p>'+L('Ses tanıma tarayıcının hizmetini kullanabilir. Kaydı dinleyip metni düzelt veya kendin yaz. buki.AI yalnızca metni değerlendirir.','Dictation may use your browser’s service. Check or type your transcript. buki.AI evaluates text only.')+'</p>'+button('prep',L('Hazırlan','Prepare')+' · '+(exam==='IELTS'&&params.row===5?60:30)+' s'):''}
   ${data.items.map((q,i)=>`<section class="ex-q"><h3 lang="en">${i+1}. ${esc(q.prompt)}</h3>
   ${q.options?q.options.map((o,j)=>`<label><input type="radio" name="ans${i}" value="${j}"> ${esc(o)}</label>`).join(''):(speak?button('mic'+i,'● '+L('Kaydet','Record'))+'<div class="record"></div>':'')+`<textarea lang="en" maxlength="10000" rows="${kind==='write'?10:2}" aria-label="Answer ${i+1}" placeholder="${speak?L('Konuşma metni','Transcript'):L('Yanıtın','Your answer')}"></textarea><small></small>`}
@@ -87,13 +110,17 @@ function start(exam,mode='',topic){
    clock.textContent=stamp(s);prep=setInterval(()=>{clock.textContent=stamp(--s);if(!s)startClock()},1000)});
   if(!quick&&!listen){if(speak&&exam==='IELTS'&&params.row===5){limit=120;find('[data-ex=prep]').click()}else startClock()}
   if(speak&&!quick)find('[data-ex=prep]').hidden=true;
-  const player=find('.exam audio');if(player)player.onplay=startClock;
-  on('play',()=>{
-   const fail=()=>find('#voiceStatus').textContent=L('Cihaz sesi yok. Dinleme metnini açabilirsin.','Audio unavailable. Open the transcript.');
-   if(!window.speechSynthesis)return fail();
-   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(data.text);u.lang='en-US';u.rate=.92;u.onstart=startClock;
-   u.onerror=()=>{if(!signal.aborted)fail()};speechSynthesis.speak(u);
-  });
+  const player=find('.exam audio');
+  if(player){
+   player.onplaying=startClock;
+   player.onerror=()=>{
+    const status=find('#voiceStatus');
+    if(signal.aborted||!status)return;
+    status.textContent=L('Kayıt yüklenemedi. ','Recording unavailable. ');
+    status.insertAdjacentHTML('beforeend',button('reload',L('Tekrar yükle','Reload')));
+    on('reload',()=>{status.textContent='';player.load()});
+   };
+  }
   signal.addEventListener('abort',()=>{clearInterval(ticking);clearInterval(prep);active?.();player?.pause();qs.forEach(q=>{const url=q.querySelector('audio')?.src;if(url)URL.revokeObjectURL(url)})});
   qs.forEach((box,i)=>{
    const area=box.querySelector('textarea');
@@ -133,6 +160,7 @@ function start(exam,mode='',topic){
   async function finish(){
    if(locked)return;
    if(solo&&!qs[0].querySelector('textarea').value.trim()){active?.();qs[0].querySelector('.ex-result').textContent=L('Önce konuşma metnini gir.','Enter your transcript first.');clearInterval(ticking);return}
+   if(player){player.pause();find('.exam details').hidden=false}
    locked=true;clearInterval(ticking);clearInterval(prep);active?.();
    const score={skill,right:0,count:open?0:qs.length,done:0};results.push(score);
    find('[data-ex=check]').hidden=true;

@@ -1,6 +1,7 @@
 /* Historical features are grouped where old commits only recorded file uploads. */
 (function(){
  const releases=[
+ ['2026-12-17','Listening · ElevenLabs',[['Sınav merkezinde 16 hazır dinleme kaydı, 99 soru ve TOEFL için 7 tekrar cümlesi.','16 recorded listening sets, 99 questions and 7 TOEFL repetition prompts in the Exam Centre.']]],
  ['2026-12-17','buki.AI · Exam Centre',[
  ['IELTS Academic, TOEFL iBT ve Bilkent PAE için süreli deneme ve beceri çalışmaları.','Timed mocks and skill practice for IELTS Academic, TOEFL iBT and Bilkent PAE.'],
  ['Konuşmanı kaydet, metni düzelt ve buki.AI geri bildirimi al.','Record your answer, check the transcript and get buki.AI feedback.']]],
