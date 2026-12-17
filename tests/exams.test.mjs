@@ -14,7 +14,7 @@ test('reject duplicate or impossible options and incomplete sets',()=>{
  assert.throws(()=>parse('{"items":[],"title":"title"}','talk',1,false));
 });
 
-import '../listening/bank.js';
+import '../listening/bank.js?v=2';
 import {readFileSync} from 'node:fs';
 test('recorded tasks never reach model or voice provider',async()=>{
  const run=handler(env,()=>{throw Error('unexpected network')});

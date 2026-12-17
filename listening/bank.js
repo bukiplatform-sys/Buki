@@ -250,8 +250,8 @@ globalThis.BukiRecordings={
  "t40": {
   "title": "Room reservation",
   "text": "Excuse me, I booked a study room for our project, but the confirmation never arrived.\nDid you use your university address?\nNo, my personal one.\nThat explains it. The booking system only sends messages to campus accounts. Let me check. Your room is reserved for Tuesday at three.\nGreat. Can I borrow a projector as well?\nActually, that room already has a large screen. Just bring a cable for your laptop.",
-  "file": "listening/t40.mp3",
-  "seconds": 26,
+  "file": "listening/t40.mp3?v=2",
+  "seconds": 27,
   "items": [
    {
     "prompt": "Why does the student ask for help?",
@@ -302,8 +302,8 @@ globalThis.BukiRecordings={
  "t41": {
   "title": "Research topic",
   "text": "Professor, could I change my essay topic? I planned to write about the history of photography, but I found hundreds of articles.\nYou may not need a new topic. Why not focus on just one photographer?\nI could study the portraits in the university archive.\nGood idea. Send me a revised outline by Friday. The essay itself is still due next month.",
-  "file": "listening/t41.mp3",
-  "seconds": 21,
+  "file": "listening/t41.mp3?v=2",
+  "seconds": 22,
   "items": [
    {
     "prompt": "Why does the student want to change topics?",
@@ -354,8 +354,8 @@ globalThis.BukiRecordings={
  "t42": {
   "title": "A weekend job",
   "text": "Hi, I am here about the weekend job at the campus cafe.\nHave you worked in a kitchen before?\nNo, but I served customers in a bakery last summer.\nExcellent. We need someone at the counter on Sunday mornings. Training starts on Wednesday evening. Can you make it?\nI have a class until six.\nThat is fine. Come at six thirty and bring your student card.",
-  "file": "listening/t42.mp3",
-  "seconds": 20,
+  "file": "listening/t42.mp3?v=2",
+  "seconds": 22,
   "items": [
    {
     "prompt": "What relevant experience does the applicant have?",
