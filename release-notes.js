@@ -1,6 +1,9 @@
 /* Historical features are grouped where old commits only recorded file uploads. */
 (function(){
  const releases=[
+ ['2026-12-17','buki.AI · Exam Centre',[
+ ['IELTS Academic, TOEFL iBT ve Bilkent PAE için süreli deneme ve beceri çalışmaları.','Timed mocks and skill practice for IELTS Academic, TOEFL iBT and Bilkent PAE.'],
+ ['Konuşmanı kaydet, metni düzelt ve buki.AI geri bildirimi al.','Record your answer, check the transcript and get buki.AI feedback.']]],
  ['2026-12-14','buki.AI · Hafıza Merkezi',[
  ['Sohbetlerin ve notların cihazlar arasında eşitlenir. Analizi ve soru bağlamını Hafıza Merkezi’nden yönet.','Sync conversations and notes across devices. Manage analytics and question context in Memory Center.'],
  ['Yanıtları akış halinde gör, dinle, alıntıla ve yeniden oluştur. Sohbetleri sabitle, adlandır veya tam ekrana geç.','Stream, listen, quote and regenerate responses. Pin, rename or expand chats.']]],

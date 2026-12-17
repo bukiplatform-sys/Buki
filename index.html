@@ -417,7 +417,7 @@ body:has(#worldChat.wide){overflow:hidden}
 @media(max-width:540px){#worldChat:not(.wide){bottom:max(10px,env(safe-area-inset-bottom));max-height:calc(100dvh - 28px);z-index:100005}#worldChat header{padding:9px 12px;gap:6px}#worldChat .chat-tools button{font-size:11px}#worldChat .world-chat-log{height:43dvh}#worldChat .world-chat-status{margin:0;padding-bottom:8px}}
 @media(max-height:460px){#worldChat{overflow:auto}#worldChat header{padding:4px 10px}#worldChat .world-chat-log{min-height:80px}#worldChat form{padding:6px 12px}}
 
-</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#214f3e"><!-- Buki winter start --><link rel="stylesheet" href="./winter.css"><script defer src="./winter.js"></script><!-- Buki winter end --></head><body><a class="studio-skip" href="#app">İçeriğe geç / Skip to content</a><div id=gate style="position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto"><div class=card style="max-width:380px;width:100%" id=gc><h1>🦎 Buki</h1><small>Kontrol ediliyor…</small></div></div>
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#214f3e"><!-- Buki winter start --><link rel="stylesheet" href="./winter.css"><script defer src="./winter.js"></script><!-- Buki winter end --><link rel="stylesheet" href="./exam.css"><script defer src="./supabase/functions/buki-exams/plan.js"></script><script defer src="./exam.js"></script></head><body><a class="studio-skip" href="#app">İçeriğe geç / Skip to content</a><div id=gate style="position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto"><div class=card style="max-width:380px;width:100%" id=gc><h1>🦎 Buki</h1><small>Kontrol ediliyor…</small></div></div>
 <!-- BUKI_PLUS_V2 -->
 <script>
 /* Shared XP rules. CEFR is a learning preference, never an XP rank. */
@@ -2949,6 +2949,9 @@ const BUKI_LIFE={
 /* Historical features are grouped where old commits only recorded file uploads. */
 (function(){
  const releases=[
+ ['2026-12-17','buki.AI · Exam Centre',[
+ ['IELTS Academic, TOEFL iBT ve Bilkent PAE için süreli deneme ve beceri çalışmaları.','Timed mocks and skill practice for IELTS Academic, TOEFL iBT and Bilkent PAE.'],
+ ['Konuşmanı kaydet, metni düzelt ve buki.AI geri bildirimi al.','Record your answer, check the transcript and get buki.AI feedback.']]],
  ['2026-12-14','buki.AI · Hafıza Merkezi',[
  ['Sohbetlerin ve notların cihazlar arasında eşitlenir. Analizi ve soru bağlamını Hafıza Merkezi’nden yönet.','Sync conversations and notes across devices. Manage analytics and question context in Memory Center.'],
  ['Yanıtları akış halinde gör, dinle, alıntıla ve yeniden oluştur. Sohbetleri sabitle, adlandır veya tam ekrana geç.','Stream, listen, quote and regenerate responses. Pin, rename or expand chats.']]],
