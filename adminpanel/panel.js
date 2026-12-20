@@ -4,15 +4,15 @@ if(self!==top){document.body.replaceChildren();return}
 const url='https://aqmhjpcsasshttmkdkks.supabase.co',apikey='sb_publishable_J1dfCQXOgwJ46tp2Eo4GfQ_o74caYuQ';
 const $=id=>document.getElementById(id),el=(tag,txt,cls)=>{const x=document.createElement(tag);x.textContent=txt??'';if(cls)x.className=cls;return x};
 const date=d=>d?new Date(d).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'—';
-const titles={setup:'Panel etkinleştirildi',unlock:'Yönetici girişi',grant:'Anahtarsız erişim ver',revoke:'Anahtarsız izni kaldır',release:'Anahtarı serbest bırak',nick:'Takma adı düzenle',report:'Bildirim durumu',rotate:'Panel parolası yenilendi'};
+const titles={xp:'XP değişikliği',undo:'XP geri alındı',note:'Yönetici notu güncellendi',avatar:'Avatar değişti',prepare:'Yeni ön izin',cancel:'Ön izin iptali',activated:'Ön izin kullanıldı',mint:'Anahtar üretildi',retire:'Anahtar iptali',setup:'Panel etkinleştirildi',unlock:'Yönetici girişi',grant:'Anahtarsız erişim ver',revoke:'Anahtarsız izni kaldır',release:'Anahtarı serbest bırak',nick:'Takma adı düzenle',report:'Bildirim durumu',rotate:'Panel parolası yenilendi'};
 const states={open:'Açık',reviewed:'İncelendi',resolved:'Çözüldü'};
-const errors={denied:'Yönetici erişimi doğrulanamadı.',expired:'Oturum sona erdi.',locked:'Çok fazla deneme. 15 dakika sonra tekrar dene.',invalid:'Panel parolası yanlış.',taken:'Bu takma ad kullanılıyor.',nick:'Takma ad 2–16 karakter olmalı. Silmek için boş bırak.',changed:'Erişim durumu değişti. Listeyi yenile.',missing:'Kayıt artık mevcut değil.'};
+const errors={existing:'Kullanıcı zaten kayıtlı. Hesaplar bölümünden erişim verebilirsin.',pending:'Bu adres ön izin listesinde.',invalid_value:'Girilen değeri kontrol et.',denied:'Yönetici erişimi doğrulanamadı.',expired:'Oturum sona erdi.',locked:'Çok fazla deneme. 15 dakika sonra tekrar dene.',invalid:'Panel parolası yanlış.',taken:'Bu takma ad kullanılıyor.',nick:'Takma ad 2–16 karakter olmalı. Silmek için boş bırak.',changed:'Kayıt değişti veya işlem artık geri alınamıyor. Listeyi yenile.',missing:'Kayıt artık mevcut değil.'};
 let token='',busy=false,data,tab='users',page=0,rows=[],timer,notice,rotate=false,version=0;
 function tell(t){clearTimeout(notice);$('notice').hidden=!t;$('notice').textContent=t;notice=setTimeout(()=>$('notice').hidden=true,6000)}
 function stage(id){for(const k of ['setup','auth','unlock'])$(k).hidden=id!==k;$('gate').hidden=id==='desk';$('desk').hidden=id!=='desk';$('out').hidden=id==='auth'}
 function end(){
  const t=token;token='';version++;data=null;rows=[];clearTimeout(timer);
- document.querySelector('dialog').close();$('edit').reset();$('edit').querySelector('p').textContent='';
+ $('command').close();$('inputs').replaceChildren();$('command').querySelector('p').textContent='';document.querySelector('dialog').close();$('edit').reset();$('edit').querySelector('p').textContent='';
  for(const id of ['list','stats','count','num'])$(id).replaceChildren();
  for(const id of ['auth','unlock','setup'])$(id).reset();
  $('search').value='';rotate=false;stage('auth');
@@ -56,7 +56,7 @@ function switchTo(k){
  tab=k;page=0;$('search').value='';
  document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===tab));
  $('search').placeholder=tab==='users'?'E-posta, takma ad veya anahtar ara':'Metin içinde ara';
- $('csv').hidden=tab!=='users';$('filter').hidden=tab==='history';
+ $('csv').hidden=tab!=='users';$('filter').hidden=!['users','reports'].includes(tab);$('order').hidden=tab!=='users';
  optionList($('filter'),tab==='users'?{all:'Tüm hesaplar',direct:'Anahtarsız',key:'Anahtarlı',none:'Erişim yok'}:{all:'Tüm durumlar',...states});draw()
 }
 for(const x of document.querySelectorAll('[data-tab]'))x.onclick=()=>switchTo(x.dataset.tab);
@@ -90,15 +90,78 @@ const HAT=['',
 function av(i,sz){i=(((+i||0)%12)+12)%12;sz=sz||48;
  return '<svg viewBox="0 0 64 64" width="'+sz+'" height="'+sz+'" style="display:block;border-radius:50%;flex:none"><circle cx="32" cy="32" r="32" fill="'+BGc[i]+'"/><ellipse class="b" cx="32" cy="40" rx="23" ry="19" fill="'+CC[i]+'"/><circle cx="19" cy="46" r="3.2" fill="#fff" opacity=".3"/><circle cx="27" cy="52" r="2.2" fill="#fff" opacity=".3"/><circle cx="41" cy="31" r="9" fill="#fff"/><circle cx="43.5" cy="31.5" r="4.5" fill="#2b2b2b"/><circle cx="45" cy="29.8" r="1.6" fill="#fff"/><path d="M31 50q9 7 18 -1" stroke="#2b2b2b" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="26" cy="43" r="3.2" fill="#ff8fa3" opacity=".6"/>'+HAT[i]+'</svg>'}
 
+const level=x=>Math.floor((1+Math.sqrt(1+x/12.5))/2);
+const score=x=>x.toLocaleString('tr-TR')+' XP · Lv. '+level(x);
+function field(parent,name,input){
+ const label=el('label',name);label.append(input);parent.append(label);return input
+}
+function command(title,description,save){
+ const d=$('command'),form=d.querySelector('form'),body=$('inputs');
+ body.replaceChildren();d.querySelector('h2').textContent=title;d.querySelector('p').textContent=description;
+ $('cmdCancel').onclick=()=>d.close();
+ form.onsubmit=e=>{e.preventDefault();if(!busy&&save()!==false)d.close()};
+ d.showModal();return body
+}
+function xp(u){
+ const box=command('XP düzenle',u.email,()=>{
+  const points=value();
+  if(!Number.isSafeInteger(points)||points===u.points||points<0||points>9999999||reason.value.trim().length<2){preview.textContent='Farklı bir tam sayı ve en az iki harflik bir neden gir.';return false}
+  if(!confirm(u.email+'\n'+score(u.points)+' → '+score(points)+'\nDeğişiklik kaydedilsin mi?'))return false;
+  mutate('xp',u.id,JSON.stringify({before:u.points,rev:u.rev,points,reason:reason.value.trim()}))
+ });
+ const mode=field(box,'İşlem',el('select'));optionList(mode,{add:'XP ekle',sub:'XP düşür',set:'Toplam XP belirle',level:'Seviye başlangıcına getir'});
+ const n=field(box,'Miktar',el('input'));n.type='number';n.min=0;n.max=9999999;n.required=true;n.value=50;n.inputMode='numeric';
+ const shortcuts=el('div','','actions'),preview=el('p','','projection');preview.role='status';box.append(shortcuts,preview);
+ const reason=field(box,'İşlem nedeni',el('input'));reason.required=true;reason.maxLength=140;reason.placeholder='Örn. Yarışma ödülü';
+ function value(){const a=n.valueAsNumber;return ({add:u.points+a,sub:u.points-a,set:a,level:50*a*(a-1)})[mode.value]}
+ function render(){
+  const v=value();preview.textContent=score(u.points)+' → '+(Number.isInteger(v)&&v>=0&&v<=9999999?score(v):'Geçersiz miktar')
+ }
+ for(const [title,action,num] of [['+100','add',100],['+500','add',500],['−100','sub',100],['Sıfırla','set',0]]){
+  const x=button(title,()=>{mode.value=action;n.min=0;n.value=num;render()});x.type='button';shortcuts.append(x)
+ }
+ n.oninput=render;mode.onchange=()=>{n.min=mode.value==='level'?1:0;n.value=mode.value==='level'?level(u.points):mode.value==='set'?u.points:50;render()};render();n.focus()
+}
+function note(u){
+ const b=command('Yönetici notu',u.email,()=>mutate('note',u.id,v.value));
+ const v=field(b,'Yalnızca yöneticiye görünür. Silmek için boş bırak.',el('textarea'));v.maxLength=500;v.value=u.note||'';v.focus()
+}
+function avatar(u){
+ const b=command('Avatar değiştir',u.email,()=>mutate('avatar',u.id,String(selected)));
+ let selected=u.av||0;
+ const buttons=Array.from({length:12},(_,i)=>{
+  const x=button('',()=>{selected=i;buttons.forEach((a,j)=>a.setAttribute('aria-pressed',j===i))});
+  x.type='button';x.setAttribute('aria-label','Avatar '+(i+1));x.innerHTML=av(i,42);x.setAttribute('aria-pressed',i===selected);return x
+ });
+ const grid=el('div','','portraits');grid.append(...buttons);b.append(grid)
+}
+function pending(r){
+ const box=el('article'),end=new Date(new Date(r.created).getTime()+14*86400000);
+ box.append(el('b',r.email),el('p',end<Date.now()?'Süresi doldu':'Son tarih: '+date(end)),button('Ön izni kaldır',()=>{if(confirm(r.email+' için ön izin kaldırılsın mı?'))mutate('cancel',r.id,null)},'warn'));return box
+}
+function stock(r){
+ const box=el('article','','line');
+ box.append(el('code',r.code),button('Kopyala',async()=>{try{await navigator.clipboard.writeText(r.code);tell('Kopyalandı.')}catch{tell('Kodu seçerek kopyalayabilirsin.')}}),
+ button('İptal et',()=>{if(confirm(r.code+' kullanıma kapatılsın mı?'))mutate('retire',null,r.code)},'warn'));return box
+}
+$('prepare').onclick=()=>{
+ const b=command('Yeni kullanıcı · Ön izin','Bu e-postayla 14 gün içinde Buki’ye kaydolan kullanıcı, hesabı doğrulandığında anahtarsız girer. Kullanıcı şifresini kendi belirler. E-posta gönderilmez.',()=>{switchTo('pending');mutate('prepare',null,email.value.trim())});
+ const email=field(b,'E-posta',el('input'));email.type='email';email.required=true;email.maxLength=254;email.focus()
+};
+$('mint').onclick=()=>{
+ const b=command('Anahtar üret','Yeni kodlar boş anahtar listene eklenir.',()=>{switchTo('keys');mutate('mint',null,count.value)});
+ const count=field(b,'Adet',el('select'));optionList(count,{1:'1 adet',5:'5 adet',10:'10 adet',25:'25 adet'})
+};
+$('order').onchange=()=>{page=0;draw()};
 function user(u){
  const box=el('article'),head=el('div','','who'),title=el('div'),meta=el('div','','meta'),actions=el('div','','actions');
  title.append(el('b',u.nick||'Takma ad yok'),el('p',u.email));
  const portrait=el('span','','avatar');portrait.innerHTML=av(Number(u.av)||0,44);head.append(portrait,title,el('span',kinds[kind(u)],'pill '+(u.direct?'direct':u.key?'good':'')));
- meta.append(el('small',u.points+' XP'),el('small',u.verified?'Doğrulandı':'Onay bekliyor'),el('small','Kayıt: '+date(u.created)),el('small','Son giriş: '+date(u.last)));
+ meta.append(el('small',score(u.points)),el('small',u.verified?'Doğrulandı':'Onay bekliyor'),el('small','Kayıt: '+date(u.created)),el('small','Son giriş: '+date(u.last)));
  if(u.key)meta.append(el('small',u.key));if(u.claimed)meta.append(el('small','Erişim: '+date(u.claimed)));
  const op=u.direct?'revoke':u.key?'release':'grant';
- actions.append(button(titles.nick,()=>edit('nick',u)),button(titles[op],()=>edit(op,u),op==='grant'?'primary':'warn'));
- box.append(head,meta,actions);return box
+ actions.append(button('XP düzenle',()=>xp(u),'xp'),button('Avatar',()=>avatar(u)),button(u.note?'Notu düzenle':'Not ekle',()=>note(u)),button(titles.nick,()=>edit('nick',u)),button(titles[op],()=>edit(op,u),op==='grant'?'primary':'warn'));
+ box.append(head,meta);if(u.note)box.append(el('p',u.note,'memo'));box.append(actions);return box
 }
 function report(r){
  const box=el('article'),s=el('select'),line=el('div','','line');s.setAttribute('aria-label','Bildirim durumu');optionList(s,states);s.value=r.status;s.onchange=()=>mutate('report',r.id,s.value);
@@ -106,18 +169,22 @@ function report(r){
  box.append(line,el('small',(r.nick||'İsimsiz')+' · '+r.item),el('p',r.prompt,'report'),el('b','Beklenen: '+r.expected),el('p',r.message,'report'),s);return box
 }
 function record(r){
- const box=el('article');box.append(el('small',date(r.happened)),el('p',titles[r.action]+(r.email?' · '+r.email:'')+(r.detail?' · '+(states[r.detail]||r.detail):''),'report'));return box
+ const box=el('article');box.append(el('small',date(r.happened)),el('p',titles[r.action]+(r.email?' · '+r.email:'')+(r.detail?' · '+(states[r.detail]||r.detail):''),'report'));if(r.action==='xp')box.append(button('XP değişikliğini geri al',()=>{if(confirm(r.email+' · '+r.detail+'\nPuanı eski değerine döndürmek istiyor musun?'))mutate('undo',r.target,String(r.event_id))}));return box
 }
 function draw(){
  if(!data)return;
  const {users,total,used,reports}=data;
- $('stats').replaceChildren(...[['Kullanıcı',users.length],['Kullanılan anahtar',used+' / '+total],['Anahtarsız erişim',users.filter(u=>u.direct).length],['Açık · son 200',reports.filter(r=>r.status==='open').length]].map(([t,n])=>{const x=el('section');x.append(el('small',t),el('strong',n));return x}));
+ $('stats').replaceChildren(...[['Kullanıcı',users.length],['Kullanılan anahtar',used+' / '+total],['Anahtarsız erişim',users.filter(u=>u.direct).length],['Boş anahtar',data.keys.length],['Ön izin',data.pending.length],['Açık · son 200',reports.filter(r=>r.status==='open').length]].map(([t,n])=>{const x=el('section');x.append(el('small',t),el('strong',n));return x}));
  const search=$('search').value.toLowerCase().trim(),filter=$('filter').value;
  rows=data[tab].filter(x=>(filter==='all'||(tab==='users'?kind(x):x.status)===filter)&&Object.values(x).join(' ').toLowerCase().includes(search));
+ if(tab==='users'){
+ const sort={xp:(a,b)=>b.points-a.points,low:(a,b)=>a.points-b.points,last:(a,b)=>new Date(b.last||0)-new Date(a.last||0),old:(a,b)=>new Date(a.created)-new Date(b.created)}[$('order').value];
+ if(sort)rows.sort(sort)
+ }
  const max=Math.max(1,Math.ceil(rows.length/15));page=Math.min(page,max-1);
  $('count').textContent=rows.length+' kayıt'+(tab==='history'?' · son 100 işlem':tab==='reports'?' · son 200 bildirim':'');
  $('num').textContent=(page+1)+' / '+max;$('prev').disabled=!page;$('next').disabled=page+1>=max;
- $('list').replaceChildren(...rows.slice(page*15,page*15+15).map(({users:user,reports:report,history:record})[tab]));
+ $('list').replaceChildren(...rows.slice(page*15,page*15+15).map(({users:user,reports:report,history:record,pending,keys:stock})[tab]));
  if(!rows.length)$('list').append(el('article','Kayıt bulunamadı.'))
 }
 $('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};
@@ -130,3 +197,4 @@ $('csv').onclick=()=>{
  const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='buki-hesaplar.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
 })();
+

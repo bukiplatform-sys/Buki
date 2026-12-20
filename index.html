@@ -570,7 +570,28 @@ const key=()=>{const u=uid();return u?'bukiXp:'+u:null};
 const get=()=>{const k=key();if(!k)return 0;try{return +(localStorage.getItem(k)||0)}catch(x){return 0}};
 const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let timer=null;
-async function submit(){const t=await token();if(!t)return null;const r=await post('/rest/v1/rpc/lb_submit',{n:null,total:get()},t);return r.j}
+
+const revKey=k=>k+':revision';
+let syncing=false;
+async function submit(){
+ const k=key();if(!k||syncing)return;
+ syncing=true;
+ try{
+  const t=await token();if(!t||k!==key())return;
+  const revision=Number(localStorage.getItem(revKey(k)))||0,total=get();
+  const r=await post('/rest/v1/rpc/buki_sync_xp',{total,revision},t),j=r.j;
+  if(k!==key()||!r.ok||!Number.isInteger(j?.revision)||!Number.isInteger(j.points))return;
+  if(j.revision<(Number(localStorage.getItem(revKey(k)))||0))return;
+  const before=get(),score=j.revision!==revision?j.points+Math.max(0,before-total):Math.max(before,j.points);
+  localStorage.setItem(k,String(score));
+  localStorage.setItem(revKey(k),String(j.revision));
+  if(before!==score)window.BukiCourses?.updateLevelHUD?.();
+  return j;
+ }finally{syncing=false}
+}
+setInterval(()=>{if(!document.hidden&&key()&&navigator.onLine)submit()},45000);
+window.addEventListener('online',submit);
+window.addEventListener('storage',e=>{if(e.key===key())window.BukiCourses?.updateLevelHUD?.()});
 function award(n){const k=key();if(!k)return;try{localStorage.setItem(k,String(get()+n))}catch(x){}clearTimeout(timer);timer=setTimeout(()=>{submit()},1500)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&key())submit()});
 /* ---- bukalemun profil resimleri (12 şapkalı) ---- */
@@ -593,7 +614,7 @@ function av(i,sz){i=(((+i||0)%12)+12)%12;sz=sz||48;
 const st=document.createElement('style');st.textContent='.avb{padding:3px;border-radius:50%;background:transparent;box-shadow:none;border:3px solid transparent;width:auto;line-height:0}.avb.on{border-color:var(--tx);background:var(--ac2)}.avg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;justify-items:center}.who{display:inline-flex;align-items:center;gap:8px}';document.head.appendChild(st);
 const OV='position:fixed;inset:0;z-index:99997;background:var(--bg);overflow:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))';
 function ov(id){let o=document.getElementById(id);if(!o){o=document.createElement('div');o.id=id;o.style.cssText=OV;document.body.appendChild(o)}return o}
-async function top(){await submit();const t=await token();const r=t?await post('/rest/v1/rpc/lb_top',{},t):{j:{error:'login'}};const j=r.j||{};if(j.me&&Number.isFinite(+j.me.points)&&key()){localStorage.setItem(key(),String(Math.max(get(),+j.me.points)));}return j}
+async function top(){await submit();const t=await token();const r=t?await post('/rest/v1/rpc/lb_top',{},t):{j:{error:'login'}};const j=r.j||{};return j}
 async function board(){
  const o=ov('lbo');o.innerHTML='<div class=card style="max-width:520px;margin:20px auto"><h1>🏆 Leaderboard</h1><small>Yükleniyor…</small></div>';
  const j=await top(),q=s=>o.querySelector(s);
