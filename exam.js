@@ -199,5 +199,4 @@ function start(exam,mode='',topic,selection){
  }
  next();
 }
-window.BukiExams={menu,library,center};
 })();

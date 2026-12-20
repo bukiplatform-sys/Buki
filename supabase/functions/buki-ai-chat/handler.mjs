@@ -1,9 +1,8 @@
 import {TASKS,taskPrompt,parseTask} from './tasks.mjs';
 export function chatHandler(env,fetcher=fetch){
-
- return async req=>{
- const cors={'Access-Control-Allow-Origin':['https://bukiplatform.com','https://www.bukiplatform.com'].includes(req.headers.get('origin'))?req.headers.get('origin'):'https://bukiplatform-sys.github.io','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin','Cache-Control':'no-store'};
+ const cors={'Access-Control-Allow-Origin':'https://bukiplatform-sys.github.io','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin','Cache-Control':'no-store'};
  const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json'}});
+ return async req=>{
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   if(req.method!=='POST')return response({error:'method'},405);
   const authorization=req.headers.get('Authorization')||'';
