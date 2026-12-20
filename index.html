@@ -511,7 +511,9 @@ function keep(r){const j=r.j||{};if(j.access_token){setS({a:j.access_token,r:j.r
 async function tok(){const s=sess();if(!s)return null;if(Date.now()<s.e)return s.a;const r=await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.r});if(keep(r))return sess().a;setS(null);return null}
 async function rpc(fn,body){const t=await tok();if(!t)return null;return api('/rest/v1/rpc/'+fn,body,t)}
 const linkCss='background:transparent;box-shadow:none;text-decoration:underline;font-weight:600';
-function done(offline=false){if(!offline){try{const s=sess(),u=JSON.parse(atob(s.a.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;localStorage.setItem('bukiOfflineAccess:'+u,String(Date.now()+7*864e5));}catch(e){}}gate.remove();document.dispatchEvent(new Event('buki:ready'));const b=document.createElement('button');b.textContent='Çıkış';b.style.cssText='position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;padding:6px 12px;font-size:13px;opacity:.85';b.onclick=()=>{setS(null);location.reload()};document.body.appendChild(b)}
+function done(offline=false,direct=false){
+ if(direct){try{const u=JSON.parse(atob(sess().a.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;localStorage.removeItem('bukiOfflineAccess:'+u)}catch{}}
+ if(!offline&&!direct){try{const s=sess(),u=JSON.parse(atob(s.a.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;localStorage.setItem('bukiOfflineAccess:'+u,String(Date.now()+7*864e5));}catch(e){}}gate.remove();document.dispatchEvent(new Event('buki:ready'));const b=document.createElement('button');b.textContent='Çıkış';b.style.cssText='position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;padding:6px 12px;font-size:13px;opacity:.85';b.onclick=()=>{setS(null);location.reload()};document.body.appendChild(b)}
 function login(mode){
  view(`<h1>🦎 Buki’ye Giriş</h1><p>${mode?'Yeni hesap oluştur':'Hesabınla giriş yap'}</p><input type=email name=em placeholder="e-posta" autocomplete=email><input type=password name=pw placeholder="şifre (en az 6 karakter)" autocomplete="${mode?'new-password':'current-password'}">${mode?`<label for=signupCourse>İngilizce bölümün / Your English course</label><select id=signupCourse><option value=A1>A1 · Başlangıç / Beginner</option><option value=A2>A2 · Temel / Elementary</option><option value=B1>B1 · Orta / Intermediate</option><option value=B2>B2 · Orta üstü / Upper intermediate</option></select>`:""}<button class=opt data-a=go>${mode?'Kayıt ol':'Giriş yap'}</button><small data-m></small><button class=opt data-a=sw style="${linkCss}">${mode?'Zaten hesabım var':'Hesabım yok, kayıt ol'}</button>`);
  const msg=t=>{q('[data-m]').textContent=t};
@@ -534,13 +536,25 @@ function offlineAllowed(){try{const s=sess(),u=JSON.parse(atob(s.a.split('.')[1]
 async function check(){
  if(!navigator.onLine&&offlineAllowed())return done(true);
  view('<h1>🦎 Buki</h1><small>Kontrol ediliyor…</small>');
- const r=await rpc('has_access');if(!r)return login(0);
- if(r.ok&&r.j===true)return done();
+ const r=await rpc('buki_access_kind');if(!r)return login(0);
+ if(r.ok&&['key','direct'].includes(r.j))return done(false,r.j==='direct');
  if(r.ok){try{const s=sess(),u=JSON.parse(atob(s.a.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;localStorage.removeItem('bukiOfflineAccess:'+u);}catch(e){}return keyv();}
  if(/jwt|expired|token/i.test(JSON.stringify(r.j))){setS(null);return login(0)}
  if(offlineAllowed()&&!r.ok)return done(true);
  view('<h1>🦎 Buki</h1><p>Bağlantı hatası, sayfayı yenile.</p><small>'+String((r.j&&r.j.message)||'').replace(/[<>&]/g,'')+'</small>')}
-sess()?check():login(0);
+let checking=false,lastCheck=0;
+ async function validate(){
+  if(checking||document.hidden||gate.isConnected||!navigator.onLine||Date.now()-lastCheck<12000)return;
+  checking=true;lastCheck=Date.now();
+  try{
+   const r=await rpc('buki_access_kind');
+   if(!r||r.ok&&r.j==='none')location.reload();
+  }finally{checking=false}
+ }
+ setInterval(validate,60000);
+ document.addEventListener('visibilitychange',validate);
+ window.addEventListener('online',validate);
+ sess()?check():login(0);
 })();
 </script>
 <script>
@@ -1932,7 +1946,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-report]'
 function modalPanel(id,title,html){document.getElementById(id)?.remove();const returnFocus=document.activeElement,box=document.createElement('div');box.id=id;box.className='journey-modal';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);box.innerHTML=`<div class=modal-inner><div class=bar><h2>${esc(title)}</h2><button data-close aria-label="${L('Kapat','Close')}">✕</button></div>${html}</div>`;document.body.appendChild(box);const close=()=>{box.remove();returnFocus?.focus?.();};box.querySelector('[data-close]').onclick=close;box.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const focusable=[...box.querySelectorAll('button,input,textarea,select,a')].filter(x=>!x.disabled),first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};box.querySelector('[data-close]').focus();return box;}
 function reportQuestion(question){const level=cefr,account=scope,box=modalPanel('questionReport',L('Soruda hata bildir','Report a question'),`<div class=card><p>${esc(question.prompt)}</p><small>${L('Gösterilen cevap','Expected answer')}: ${esc(question.expected)}</small><label for=reportReason>${L('Sorun nedir?','What is wrong?')}</label><select id=reportReason><option value=answer>${L('Cevap hatalı veya belirsiz','Incorrect or ambiguous answer')}</option><option value=wording>${L('Soru veya çeviri hatalı','Question or translation issue')}</option><option value=technical>${L('Teknik sorun','Technical issue')}</option></select><label for=reportMessage>${L('Açıklaman','Your explanation')}</label><textarea id=reportMessage maxlength=1200 rows=4></textarea><button class=opt id=sendReport>${L('Bildirimi kaydet ve gönder','Save and submit report')}</button><p id=reportStatus role=status></p><small>${L('Soru, seçtiğin neden ve açıklama yöneticiye iletilir. Çevrimdışıysan hesabınla eşitlendiğinde gönderilir.','The question, reason and explanation are shared with the administrator. Offline reports are sent when your account syncs.')}</small></div>`);box.querySelector('#sendReport').onclick=()=>{const message=box.querySelector('#reportMessage').value.trim(),status=box.querySelector('#reportStatus');if(scope!==account)return status.textContent=L('Hesap değişti. Ekranı yeniden aç.','Account changed. Reopen this screen.');if(scope==='guest')return status.textContent=L('Bildirim göndermek için giriş yapmalısın.','Sign in to submit a report.');if(message.length<5)return status.textContent=L('En az 5 karakterle sorunu açıkla.','Explain the issue in at least 5 characters.');const count=PE.filter(e=>e.payload.type==='report_request'&&BukiCore.day(e.at)===BukiCore.day(Date.now())).length;if(count>=10)return status.textContent=L('Bugün 10 bildirim sınırına ulaştın.','You reached today’s limit of 10 reports.');eventRecord('activity',{type:'report_request',cefr:level,item:question.item,prompt:question.prompt,expected:question.expected,reason:box.querySelector('#reportReason').value,message});box.querySelector('#sendReport').disabled=true;status.textContent=L('Kaydedildi. Gönderim durumunu Bildirimlerim ekranından takip edebilirsin.','Saved. Track delivery in My reports.');};}
 async function myReports(){const account=scope,local=PE.filter(e=>e.payload.type==='report_request');plusRender(backBar(L('Bildirimlerim','My reports'))+`<div class=card><h1>${L('Soru bildirimlerin','Your question reports')}</h1><p id=reportsLoad>${L('Gönderim durumu kontrol ediliyor…','Checking delivery…')}</p><div id=myReportRows></div></div>`,'reports');let remote=[],failed=false;try{if(scope!=='guest'){await syncPlus();remote=await plusAPI('buki_question_reports?select=id,status,cefr,prompt,message,created_at&order=created_at.desc&limit=100')||[];}}catch(e){failed=true;}if(scope!==account||plusView!=='reports')return;document.getElementById('reportsLoad').textContent=failed?L('Sunucuya ulaşılamadı veya v5 SQL kurulumu eksik. Cihazdaki kayıtların korunuyor.','Server unavailable or v5 SQL is missing. Your local reports are preserved.'):L('Gönderilmiş bildirimler ve yönetici durumları','Submitted reports and administrator statuses');const records=new Map(remote.map(r=>[r.id,r]));for(const e of local)if(!records.has(e.id))records.set(e.id,{id:e.id,cefr:e.payload.cefr,prompt:e.payload.prompt,message:e.payload.message,status:PP.has(e.id)?'pending':'unconfirmed'});document.getElementById('myReportRows').innerHTML=[...records.values()].map(r=>`<div class=dialogue-line><b>${esc(r.cefr)} · ${esc(({open:'Açık / Open',reviewed:'İncelendi / Reviewed',resolved:'Çözüldü / Resolved',pending:'Gönderim bekliyor / Pending',unconfirmed:'Sunucuda henüz doğrulanmadı / Not confirmed'})[r.status]||r.status)}</b><p>${esc(r.prompt)}</p><small>${esc(r.message)}</small></div>`).join('')||L('Henüz bildirim yok. Soruların altındaki bayrak düğmesini kullanabilirsin.','No reports yet. Use the flag beneath a question.');}
-window.BukiReportsAdmin=async function(pw){const account=scope,box=modalPanel('adminQuestionReports','Soru bildirimleri',`<p data-report-load>Yükleniyor…</p><div data-report-list></div>`);try{const result=await plusAPI('rpc/buki_admin_reports','POST',{pw});if(scope!==account||!box.isConnected)return;if(result?.error)throw Error(result.error);box.querySelector('[data-report-load]').textContent='En son 200 bildirim. Parola yalnızca bu açık panelin belleğinde tutulur.';box.querySelector('[data-report-list]').innerHTML=(result.reports||[]).map(r=>`<div class=card><b>${esc(r.cefr)} · ${esc(r.nick||'İsimsiz kullanıcı')}</b><small>${esc(r.item)} · ${esc(r.reason)}</small><p>${esc(r.prompt)}</p><p>Beklenen cevap: <b>${esc(r.expected)}</b></p><p>${esc(r.message)}</p><label>Durum<select data-report-status="${esc(r.id)}">${['open','reviewed','resolved'].map(s=>`<option value=${s} ${r.status===s?'selected':''}>${({open:'Açık',reviewed:'İncelendi',resolved:'Çözüldü'})[s]}</option>`).join('')}</select></label><p data-status-message="${esc(r.id)}" role=status></p></div>`).join('')||'Henüz bildirim yok.';box.querySelectorAll('[data-report-status]').forEach(select=>select.onchange=async()=>{select.disabled=true;const message=box.querySelector(`[data-status-message="${select.dataset.reportStatus}"]`);try{const r=await plusAPI('rpc/buki_admin_report_status','POST',{pw,report_id:select.dataset.reportStatus,new_status:select.value});if(r?.error)throw Error(r.error);message.textContent='Kaydedildi.';}catch(e){message.textContent='Kaydedilemedi. Paneli yeniden açıp durumu kontrol et.';}select.disabled=false;});}catch(e){if(box.isConnected)box.querySelector('[data-report-load]').textContent='Bildirimler açılamadı. Girişini, yönetici parolanı ve v5 SQL kurulumunu kontrol et.';}};
+
 async function weeklyLeaderboard(){unitSession=null;const account=scope;plusRender(backBar(L('Haftalık sıralama','Weekly leaderboard'))+`<div class=card><h1>🏆 ${L('Bu hafta birlikte ilerliyoruz','Growing together this week')}</h1><p>${L('Her soru, her bölümde haftada bir kez 10 puan. Günde en fazla 100 farklı doğru cevap sayılır. Hafta pazartesi İstanbul saatiyle başlar.','Each question earns 10 points once per course per week, up to 100 different correct answers per day. Weeks start on Monday in Istanbul time.')}</p><p>${L('İpucuyla çözülen sorular sayılmaz. Çevrimdışı cevaplar sunucuya ulaştıkları haftaya eklenir. Toplam XP levelin ayrı kalır.','Hinted answers do not count. Offline answers count in the week they reach the server. Your lifetime XP Level stays separate.')}</p><div id=weeklyRows role=status>${L('Yükleniyor…','Loading…')}</div><button class=opt onclick="weeklyLeaderboard()">↻ ${L('Yenile','Refresh')}</button><button class=opt onclick="BK.board()">${L('Toplam XP sıralaması','Lifetime leaderboard')}</button></div>`,'weekly-leaderboard');try{if(scope==='guest')throw Error('login');await syncPlus();const data=await plusAPI('rpc/lb_weekly','POST',{});if(scope!==account||plusView!=='weekly-leaderboard')return;if(data?.error)throw Error(data.error);document.getElementById('weeklyRows').innerHTML=`<small>${esc(data.week_start)} – ${esc(data.week_end)}</small>${data.me?`<div class=dialogue-line>${L('Bu haftaki puanın','Your weekly points')}: <b>${data.me.points||0}</b> · #${data.me.rank||'—'}</div>`:''}${(data.top||[]).map((u,i)=>`<div class=weekly-row><b>${i+1}</b>${window.BK?.av?BK.av(u.av,38):'🦎'}<span>${esc(u.nick)} <small>Level ${BukiLevels.rank(u.lifetime).level}</small></span><strong>${u.points}</strong></div>`).join('')||`<p>${L('Henüz haftalık puan yok. İlk alıştırmanı tamamla ve eşitle.','No weekly points yet. Complete your first practice and sync.')}</p>`}`;}catch(e){if(scope===account&&plusView==='weekly-leaderboard')document.getElementById('weeklyRows').textContent=e.message==='login'?L('Sıralama için hesabınla giriş yap.','Sign in to view the leaderboard.'):L('Haftalık sıralama yüklenemedi. İnternet bağlantısını ve v5 SQL kurulumunu kontrol et. Çalışmaların cihazda korunur.','Could not load the weekly board. Check your connection and v5 SQL setup. Local progress is preserved.');}}
 
 let installPrompt=null,offlineRegistration=null;
@@ -3157,46 +3171,11 @@ const BUKI_LIFE={
 hub();
 </script><script>
 (()=>{
-const SB='https://aqmhjpcsasshttmkdkks.supabase.co',PK='sb_publishable_J1dfCQXOgwJ46tp2Eo4GfQ_o74caYuQ';
-const mas=document.getElementById('mas');if(!mas)return;
-let ck=[];
-mas.addEventListener('click',()=>{const n=Date.now();ck=ck.filter(t=>n-t<30000);ck.push(n);if(ck.length>=11){ck=[];open()}});
-const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ses=()=>{try{return JSON.parse(localStorage.getItem('bukiSess')||'null')}catch(x){return null}};
-async function post(path,body,tok){const h={apikey:PK,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
- try{const r=await fetch(SB+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(x){}return{ok:r.ok,j}}catch(x){return{ok:false,j:{message:'Ağ hatası'}}}}
-async function token(){const s=ses();if(!s)return null;if(Date.now()<s.e)return s.a;const r=await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.r});
- if(r.j&&r.j.access_token){try{localStorage.setItem('bukiSess',JSON.stringify({a:r.j.access_token,r:r.j.refresh_token,e:Date.now()+(r.j.expires_in||3600)*1000-60000}))}catch(x){}return r.j.access_token}return null}
-const lnk='background:transparent;box-shadow:none;text-decoration:underline;font-weight:600';
-function open(){if(document.getElementById('adm'))return;const o=document.createElement('div');o.id='adm';
- o.style.cssText='position:fixed;inset:0;z-index:99998;background:var(--bg);overflow:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))';
- document.body.appendChild(o);login(o)}
-function login(o){
- o.innerHTML=`<div class=card style="max-width:420px;margin:40px auto"><h1>🛡️ Yönetici</h1><input type=password data-p placeholder="Parola" autocomplete=off autocapitalize=off><button class=opt data-g>Aç</button><small data-m></small><button class=opt data-c style="${lnk}">Kapat</button></div>`;
- const q=s=>o.querySelector(s),msg=t=>{q('[data-m]').textContent=t};
- q('[data-c]').onclick=()=>o.remove();
- const go=async()=>{const pw=q('[data-p]').value;if(!pw)return;msg('Kontrol ediliyor…');const j=await load(pw);
-  if(j.error)return msg(j.error=='bad'?'Parola yanlış':j.error=='locked'?'Çok fazla yanlış deneme, 15 dakika bekle':j.error=='login'?'Önce siteye giriş yapmalısın':'Hata oluştu');
-  view(o,pw,j)};
- q('[data-g]').onclick=go;q('[data-p]').onkeydown=ev=>{if(ev.key=='Enter')go()}}
-async function load(pw){const t=await token();if(!t)return{error:'login'};const r=await post('/rest/v1/rpc/admin_users',{pw},t);return r.j&&(r.j.users||r.j.error)?r.j:{error:'x'}}
-function view(o,pw,j){
- const U=j.users||[],d=x=>x?new Date(x).toLocaleString('tr-TR'):'-';
- o.innerHTML=`<div style="max-width:760px;margin:0 auto"><div class=bar><button data-c style="padding:6px 14px">✕ Kapat</button><button data-x style="padding:6px 14px">⬇️ CSV</button></div>
- <div class=card><h1>🛡️ Yönetici Paneli</h1><button class=opt data-reports>🚩 Soru bildirimleri</button><div class=mt style="margin-top:8px"><div class=li style="display:block;text-align:center"><b>${U.length}</b><br>kullanıcı</div><div class=li style="display:block;text-align:center"><b>${j.keys_used}/${j.keys_total}</b><br>anahtar kullanıldı</div></div>
- <input data-s placeholder="E-posta ya da anahtar ara…" autocomplete=off autocapitalize=off></div><div data-l></div></div>`;
- const q=s=>o.querySelector(s);q('[data-reports]').onclick=()=>window.BukiReportsAdmin(pw);q('[data-c]').onclick=()=>o.remove();
- q('[data-x]').onclick=()=>{const c=[['E-posta','Anahtar','Kayıt','Son giriş']].concat(U.map(u=>[u.email,u.key||'',d(u.created),d(u.last)])).map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='buki-kullanicilar.csv';a.click()};
- const draw=()=>{const v=q('[data-s]').value.trim().toLowerCase();
-  q('[data-l]').innerHTML=U.filter(u=>((u.email||'')+(u.key||'')+(u.nick||'')).toLowerCase().includes(v)).map(u=>`<div class=card style="text-align:left;padding:10px 14px"><div class=who>${window.BK?BK.av(u.av,34):''}<span><b>${e(u.nick)||'<i>takma ad yok</i>'}</b> · ${u.points||0} puan<br><small style="margin:0">${e(u.email)}</small></span></div><small>🔑 ${e(u.key)||'anahtar yok'} · kayıt: ${d(u.created)} · son giriş: ${d(u.last)}</small><button class=opt data-nn="${e(u.email)}" data-cur="${e(u.nick)}" style="padding:6px;font-size:13px">✏️ Takma adı değiştir</button>${u.key?`<button class=opt data-r="${e(u.key)}" style="padding:6px;font-size:13px">Anahtarı serbest bırak</button>`:''}</div>`).join('')||'<div class=card>Sonuç yok</div>';
-  o.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{if(!confirm('Bu anahtar serbest bırakılsın mı? Kullanıcının tekrar anahtar girmesi gerekir.'))return;
-   const t=await token();const r=await post('/rest/v1/rpc/admin_release',{pw,k:b.dataset.r},t);
-   if(r.j&&r.j.released){const j2=await load(pw);if(j2.users)return view(o,pw,j2)}alert('İşlem yapılamadı')});
-  o.querySelectorAll('[data-nn]').forEach(b=>b.onclick=async()=>{const n=prompt('Yeni takma ad (boş bırakırsan silinir):',b.dataset.cur||'');if(n===null)return;const t=await token();
-   const r=await post('/rest/v1/rpc/admin_set_nick',{pw,em:b.dataset.nn,n},t);const x=r.j||{};
-   if(x.ok){const j2=await load(pw);if(j2.users)return view(o,pw,j2)}alert(x.error=='taken'?'Bu takma ad alınmış':x.error=='nick'?'Geçersiz takma ad (2–16 karakter)':'İşlem yapılamadı')})};
- q('[data-s]').oninput=draw;draw()}
+ const mascot=document.getElementById('mas');let taps=[];
+ mascot?.addEventListener('click',()=>{
+  const now=Date.now();taps=taps.filter(t=>now-t<30000);taps.push(now);
+  if(taps.length===11){taps=[];location.assign('./adminpanel/')}
+ });
 })();
 </script>
 </body></html>

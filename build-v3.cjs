@@ -76,6 +76,7 @@ html=html.replaceAll('sh(W).slice(0,10)','freshWords(10)').replaceAll('sh(W).sli
 html=html.replaceAll('Buki 4.0','Buki 5.3').replaceAll('BUKI 4.0','BUKI 5.3');
 html=html.replace('</head>','<link rel="stylesheet" href="./exam.css"><script defer src="./supabase/functions/buki-exams/plan.js"></script><script defer src="./listening/bank.js?v=2"></script><script defer src="./exam.js?v=69"></script><!-- Buki winter start --><link rel="stylesheet" href="./winter.css"><script defer src="./winter.js"></script><!-- Buki winter end --></head>');
 for(const name of ['winter.js','winter.css','winter-friends.svg','winter-hat.svg','snowcap.svg','buki-orbit.webp','sw.js','manifest.webmanifest','icon-192.png','icon-512.png'])if(fs.existsSync(path.join(__dirname,name)))fs.copyFileSync(path.join(__dirname,name),path.join(__dirname,'dist',name));
+html=require('./adminpanel/integrate.cjs')(html);
 fs.writeFileSync(path.join(__dirname,'index.html'),html);fs.writeFileSync(path.join(__dirname,'dist/index.html'),html);
 // Local UI fixture omits account-only network scripts; never ship this fixture.
 let qa=html.replace(/<script>\s*\(\(\)=>\{\s*const SB=.*?<\/script>/gs,'').replace(/<div id=gate.*?<\/div><\/div>/s,'');

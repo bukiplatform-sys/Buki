@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://aqmhjpcsasshttmkdkks.supabase.co; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Buki • Yönetim</title><link rel="stylesheet" href="panel.css"><script defer src="panel.js"></script>
+</head><body>
+<header><div class="wrap"><a href="../" aria-label="Buki’ye dön" class="brand">buki<span>.</span></a><b>Yönetim</b><button id="out" hidden>Çıkış</button></div></header>
+<main class="wrap">
+<section id="gate">
+<div class="badge"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg></div>
+<h1>Yönetici girişi</h1>
+<form id="auth"><p>Önce Buki hesabınla doğrulama yap.</p>
+<label>E-posta<input type="email" name="email" autocomplete="username" required></label>
+<label>Buki şifresi<input type="password" name="password" autocomplete="current-password" required></label>
+<button class="primary">Devam et →</button></form>
+<form id="unlock" hidden><label>Panel parolası<input type="password" name="pass" required maxlength="40" autocomplete="off"></label><button class="primary">Paneli aç →</button></form>
+<form id="setup" hidden><p>Bu cihazda üretilen yeni panel parolasını parola yöneticine kaydet. Daha sonra tekrar gösterilmeyecek.</p><label>Yeni panel parolası<input id="generated" readonly autocomplete="off"></label>
+<button type="button" id="copy">Kopyala</button><button class="primary">Kaydettim, etkinleştir</button></form>
+</section>
+<section id="desk" hidden>
+<div class="line"><h1>Genel bakış</h1><button id="reload">↻ Yenile</button></div>
+<div id="stats"></div>
+<nav><button data-tab="users">Hesaplar</button><button data-tab="reports">Bildirimler</button><button data-tab="history">İşlem kaydı</button></nav>
+<div id="tools"><input id="search" type="search" aria-label="Ara" placeholder="E-posta, takma ad veya anahtar ara"><select id="filter" aria-label="Filtre"></select><button id="csv">CSV indir ↓</button></div>
+<div class="line"><p id="count"></p><div id="pages"><button id="prev" aria-label="Önceki">←</button><span id="num"></span><button id="next" aria-label="Sonraki">→</button></div></div>
+<div id="list"></div><footer><a href="../">← Buki’ye dön</a><button id="rotate">Panel parolasını yenile</button></footer>
+</section>
+<p role="status" id="notice" hidden></p>
+</main>
+<dialog><form id="edit"><h2></h2><p></p><input id="newNick" aria-label="Takma ad" maxlength="16"><div class="line"><button id="cancel" type="button">Vazgeç</button><button class="primary">Onayla</button></div></form></dialog>
+</body></html>
