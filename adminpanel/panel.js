@@ -4,7 +4,7 @@ if(self!==top){document.body.replaceChildren();return}
 const url='https://aqmhjpcsasshttmkdkks.supabase.co',apikey='sb_publishable_J1dfCQXOgwJ46tp2Eo4GfQ_o74caYuQ';
 const $=id=>document.getElementById(id),el=(tag,txt,cls)=>{const x=document.createElement(tag);x.textContent=txt??'';if(cls)x.className=cls;return x};
 const date=d=>d?new Date(d).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'—';
-const titles={tokens:'AI token değişikliği',xp:'XP değişikliği',undo:'XP geri alındı',note:'Yönetici notu güncellendi',avatar:'Avatar değişti',prepare:'Yeni ön izin',cancel:'Ön izin iptali',activated:'Ön izin kullanıldı',mint:'Anahtar üretildi',retire:'Anahtar iptali',setup:'Panel etkinleştirildi',unlock:'Yönetici girişi',grant:'Anahtarsız erişim ver',revoke:'Anahtarsız izni kaldır',release:'Anahtarı serbest bırak',nick:'Takma adı düzenle',report:'Bildirim durumu',rotate:'Panel parolası yenilendi'};
+const titles={plan_settings:'Paket ayarları',membership:'Üyelik değişikliği',tokens:'AI token değişikliği',xp:'XP değişikliği',undo:'XP geri alındı',note:'Yönetici notu güncellendi',avatar:'Avatar değişti',prepare:'Yeni ön izin',cancel:'Ön izin iptali',activated:'Ön izin kullanıldı',mint:'Anahtar üretildi',retire:'Anahtar iptali',setup:'Panel etkinleştirildi',unlock:'Yönetici girişi',grant:'Anahtarsız erişim ver',revoke:'Anahtarsız izni kaldır',release:'Anahtarı serbest bırak',nick:'Takma adı düzenle',report:'Bildirim durumu',rotate:'Panel parolası yenilendi'};
 const states={open:'Açık',reviewed:'İncelendi',resolved:'Çözüldü'};
 const errors={running:'AI isteği sürüyor. Bittiğinde listeyi yenile.',existing:'Kullanıcı zaten kayıtlı. Hesaplar bölümünden erişim verebilirsin.',pending:'Bu adres ön izin listesinde.',invalid_value:'Girilen değeri kontrol et.',denied:'Yönetici erişimi doğrulanamadı.',expired:'Oturum sona erdi.',locked:'Çok fazla deneme. 15 dakika sonra tekrar dene.',invalid:'Panel parolası yanlış.',taken:'Bu takma ad kullanılıyor.',nick:'Takma ad 2–16 karakter olmalı. Silmek için boş bırak.',changed:'Kayıt değişti veya işlem artık geri alınamıyor. Listeyi yenile.',missing:'Kayıt artık mevcut değil.'};
 let token='',busy=false,data,tab='users',page=0,rows=[],timer,notice,rotate=false,version=0;
@@ -112,7 +112,7 @@ function tokens(u){
  optionList(mode,{...(u.tokens!==-1?{add:'Token ekle'}:{}),set:'Bakiyeyi belirle',unlimited:'Limitsiz yap',default:'Standart kotaya dön'});
  const n=field(box,'Token miktarı',el('input'));n.type='number';n.inputMode='numeric';n.required=true;n.value=100;
  const preview=el('p','','projection');preview.role='status';
- box.append(preview,el('small','1 başarılı AI isteği = 1 token. Özel bakiye günlük yenilenmez. 0 ile AI erişimini durdurabilirsin. Standart kota: 3/dk, 30/gün. Limitsiz hesaplarda da sağlayıcı sınırları geçerli.'));
+ box.append(preview,el('small','1 başarılı AI isteği = 1 token. Özel bakiye günlük yenilenmez. 0 ile AI erişimini durdurabilirsin. Standart kota: Free 3/gün, Plus 20/gün, Premium limitsiz. Limitsiz hesaplarda da sağlayıcı sınırları geçerli.'));
  function render(){
   n.disabled=['default','unlimited'].includes(mode.value);n.parentElement.hidden=n.disabled;n.min=mode.value==='add'?1:0;
   const next=({add:(u.tokens??0)+n.valueAsNumber,set:n.valueAsNumber,default:null,unlimited:-1})[mode.value];
@@ -120,6 +120,29 @@ function tokens(u){
   preview.textContent=quota(u.tokens)+' → '+(valid?quota(next):'Geçerli bir tam sayı gir');return valid&&next!==u.tokens
  }
  mode.onchange=n.oninput=render;render();n.focus()
+}
+$('planSettings').onclick=()=>{
+ const rows=data?.plans;if(!rows){tell('Paket bilgileri yüklenemedi.');return}
+ const get=id=>rows.find(x=>x.id===id);
+ const box=command('Paket ayarları','Fiyatlar Buki kataloğunu değiştirir. iyzico etkinleştirildiğinde ödeme planları ayrıca eşleştirilmelidir.',()=>{
+  const payload={free_limit:free.valueAsNumber,plus_limit:limit.valueAsNumber,plus_price:plus.valueAsNumber,premium_price:premium.valueAsNumber};
+  if(!confirm('Yeni paket fiyatları ve limitleri kaydedilsin mi?'))return false;
+  mutate('plan_settings',null,JSON.stringify(payload))
+ });
+ function num(title,value,min,max){const x=field(box,title,el('input'));x.type='number';x.min=min;x.max=max;x.required=true;x.value=value;return x}
+ const free=num('Free günlük AI',get('free').daily_limit,0,99998),limit=num('Plus günlük AI',get('plus').daily_limit,1,99999);
+ const plus=num('Plus aylık TL',get('plus').monthly_try,1,999998),premium=num('Premium aylık TL',get('premium').monthly_try,2,999999);
+ box.append(el('small','Premium AI limiti sınırsız kalır.'))
+};
+function membership(u){
+ const box=command('Buki üyelik yönetimi',u.email,()=>{
+  if(!confirm(u.email+' · '+plan.value+' → '+(plan.value==='free'?'Free':days.value+' gün')+' olarak kaydedilsin mi?'))return false;
+  mutate('membership',u.id,JSON.stringify({plan:plan.value,days:days.valueAsNumber}))
+ });
+ const plan=field(box,'Paket',el('select'));optionList(plan,Object.fromEntries((data?.plans||[{id:'free',monthly_try:0,daily_limit:3},{id:'plus',monthly_try:120,daily_limit:20},{id:'premium',monthly_try:350,daily_limit:null}]).map(p=>[p.id,p.id.toUpperCase()+' · '+p.monthly_try+' TL/ay · '+(p.daily_limit===null?'Sınırsız':p.daily_limit+' AI/gün')])));plan.value=u.plan||'free';
+ const days=field(box,'Bugünden itibaren geçerlilik süresi (gün)',el('input'));days.type='number';days.min=1;days.max=3650;days.required=true;days.value=30;
+ const refresh=()=>{days.disabled=plan.value==='free';days.parentElement.hidden=days.disabled};plan.onchange=refresh;refresh();
+ box.append(el('small','Bu işlem ödeme almaz; yönetici tarafından süreli üyelik tanımlar. Mevcut özel AI kotası, varsa, üyelik kotasının yerine geçer.'));
 }
 function xp(u){
  const box=command('XP düzenle',u.email,()=>{
@@ -176,10 +199,10 @@ function user(u){
  const box=el('article'),head=el('div','','who'),title=el('div'),meta=el('div','','meta'),actions=el('div','','actions');
  title.append(el('b',u.nick||'Takma ad yok'),el('p',u.email));
  const portrait=el('span','','avatar');portrait.innerHTML=av(Number(u.av)||0,44);head.append(portrait,title,el('span',kinds[kind(u)],'pill '+(u.direct?'direct':u.key?'good':'')));
- meta.append(el('small',score(u.points)),el('small','AI · '+quota(u.tokens)),el('small',u.verified?'Doğrulandı':'Onay bekliyor'),el('small','Kayıt: '+date(u.created)),el('small','Son giriş: '+date(u.last)));
+ meta.append(el('small','Paket · '+(u.plan||'free').toUpperCase()+(u.plan_expires?' · '+date(u.plan_expires):'')),el('small',score(u.points)),el('small','AI · '+quota(u.tokens)),el('small',u.verified?'Doğrulandı':'Onay bekliyor'),el('small','Kayıt: '+date(u.created)),el('small','Son giriş: '+date(u.last)));
  if(u.key)meta.append(el('small',u.key));if(u.claimed)meta.append(el('small','Erişim: '+date(u.claimed)));
  const op=u.direct?'revoke':u.key?'release':'grant';
- actions.append(button('AI token',()=>tokens(u),'primary'),button('XP düzenle',()=>xp(u),'xp'),button('Avatar',()=>avatar(u)),button(u.note?'Notu düzenle':'Not ekle',()=>note(u)),button(titles.nick,()=>edit('nick',u)),button(titles[op],()=>edit(op,u),op==='grant'?'primary':'warn'));
+ actions.append(button('Üyelik',()=>membership(u),'primary'),button('AI token',()=>tokens(u),'primary'),button('XP düzenle',()=>xp(u),'xp'),button('Avatar',()=>avatar(u)),button(u.note?'Notu düzenle':'Not ekle',()=>note(u)),button(titles.nick,()=>edit('nick',u)),button(titles[op],()=>edit(op,u),op==='grant'?'primary':'warn'));
  box.append(head,meta);if(u.note)box.append(el('p',u.note,'memo'));box.append(actions);return box
 }
 function report(r){
@@ -193,7 +216,7 @@ function record(r){
 function draw(){
  if(!data)return;
  const {users,total,used,reports}=data;
- $('stats').replaceChildren(...[['Kullanıcı',users.length],['Kullanılan anahtar',used+' / '+total],['Anahtarsız erişim',users.filter(u=>u.direct).length],['Boş anahtar',data.keys.length],['Ön izin',data.pending.length],['Açık · son 200',reports.filter(r=>r.status==='open').length]].map(([t,n])=>{const x=el('section');x.append(el('small',t),el('strong',n));return x}));
+ $('stats').replaceChildren(...[['Kullanıcı',users.length],['Plus',users.filter(u=>u.plan==='plus').length],['Premium',users.filter(u=>u.plan==='premium').length],['Kullanılan anahtar',used+' / '+total],['Anahtarsız erişim',users.filter(u=>u.direct).length],['Boş anahtar',data.keys.length],['Ön izin',data.pending.length],['Açık · son 200',reports.filter(r=>r.status==='open').length]].map(([t,n])=>{const x=el('section');x.append(el('small',t),el('strong',n));return x}));
  const search=$('search').value.toLowerCase().trim(),filter=$('filter').value;
  rows=data[tab].filter(x=>(filter==='all'||(tab==='users'?kind(x):x.status)===filter)&&Object.values(x).join(' ').toLowerCase().includes(search));
  if(tab==='users'){
