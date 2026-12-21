@@ -30,7 +30,7 @@ function menu(k){
  const notes={IELTS:'Listening → Reading → Writing → Speaking',TOEFL:'2026 · '+L('Sabit soru sayılı prova; adaptif değildir.','Fixed practice form, not adaptive.'),PAE:'A · Reading, Listening, Grammar, Vocabulary<br>B · Writing, Speaking'};
  page(names[k],'<p>'+notes[k]+'</p>'+button('full',L('Süreli tam deneme','Timed mock exam')+'　·　'+rows.reduce((s,r)=>s+r[5],0)+' min →','primary')+
  (k==='PAE'?'<div class="ex-line">'+button('A','A · '+L('Test','Test'))+button('B','B · Writing & Speaking')+'</div>':'')+
- '<h2>'+L('Beceri çalış','Skill practice')+'</h2><div class="ex-grid">'+skills.map(s=>button(s,s+' ↗')).join('')+'</div><p>'+L('Özgün alıştırmalar ve yaklaşık süreler. Sonuçlar resmî sınav puanı değildir. Listening kayıtları ve soruları hazırdır.','Original practice, approximate timing and unofficial results. Listening uses recorded sets with matching questions.')+'</p>'+
+ '<h2>'+L('Beceri çalış','Skill practice')+'</h2><div class="ex-grid">'+skills.map(s=>button(s,s+' ↗')).join('')+'</div><p>'+L('Özgün alıştırmalar ve yaklaşık süreler. Sonuçlar resmî sınav puanı değildir. Her yeni AI seti ve her AI değerlendirmesi 1 token. Hazır Listening setleri ücretsiz.','Original practice, approximate timing and unofficial results. Each AI set or AI review costs 1 token. Recorded listening sets are free.')+'</p>'+
  (past.length?'<h2>'+L('Bu cihazdaki sonuçlar','Results on this device')+'</h2>'+past.map(t=>'<p>'+esc(t)+'</p>').join(''):''),center);
  on('full',()=>start(k));
  for(const s of skills)on(s,()=>s==='Listening'?library(k):start(k,s));
@@ -54,7 +54,18 @@ async function api(params,signal){
  const token=await plusToken();
  if(!token)throw Error(L('Tekrar giriş yap.','Please sign in again.'));
  const res=await fetch(PLUS_SB+'/functions/v1/buki-exams',{method:'POST',headers:{Authorization:'Bearer '+token,apikey:PLUS_PK,'Content-Type':'application/json'},body:JSON.stringify({...params,level:inCourse?cefr:preferredCourse(),lang:bukiLang}),signal});
- if(!res.ok)throw Error(res.status===429?L('İstek sınırına ulaşıldı. Bir dakika sonra tekrar dene.','Rate limit. Try in a minute.'):L('buki.AI yanıtı alınamadı. Yeniden dene.','No usable response. Please retry.'));
+ if(!res.ok){
+  const code=(await res.json().catch(()=>({}))).error;
+  const reason={
+   no_tokens:L('AI tokenın kalmadı. Yöneticiye başvur.','Out of AI tokens. Contact the administrator.'),
+   rate:L('Standart kota doldu (3/dk, 30/gün) veya sistem yoğun. Daha sonra tekrar dene.','Standard quota reached or service busy. Retry later.'),
+   provider_rate:L('NVIDIA istek sınırına ulaştı. Biraz sonra yeniden dene.','NVIDIA rate limit. Retry shortly.'),
+   provider_config:L('NVIDIA anahtarı veya model erişimi kontrol edilmeli. Yöneticiye bildir.','Ask the administrator to check NVIDIA access.'),
+   invalid_output:L('Soru seti doğrulanamadı. Tekrar oluştur.','Set validation failed. Generate again.'),
+   access:L('Buki erişimini kontrol et.','Check your Buki access.')
+  };
+  throw Error(res.status===401?L('Tekrar giriş yap.','Sign in again.'):reason[code]||L('buki.AI yanıt vermedi. Yeniden dene.','No response. Please retry.'));
+ }
  return res.json();
 }
 const normalize=s=>s.trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
