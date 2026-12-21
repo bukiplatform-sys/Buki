@@ -33,3 +33,10 @@ for(const input of [{exam:'PAE',row:0},{message:'hello'}]){
 test('incomplete streams and rejected exam outputs release holds',async()=>{
  for(const res of [await simulate({message:'Hi',stream:true},[new Response('data: {}\n',{headers:{'Content-Type':'text/event-stream'}})]),await simulate({exam:'IELTS',row:1},['bad','bad'])])assert.deepEqual(res.charges,[{p_ticket:'hold',p_success:false}]);
 });
+for(const input of [{exam:'IELTS',row:3},{message:'hello'}]){
+ test(JSON.stringify(input)+' degraded model uses Lightning for one credit',async()=>{
+ const r=await simulate(input,[400,input.exam?'{"title":"Task","items":[{"prompt":"Explain this."}]}':'Hello']);
+ assert.equal(r.status,200);assert.equal(r.calls[1].model,'nvidia/nemotron-3.5-lightning-30b-a3b');
+ assert.deepEqual(r.charges,[{p_ticket:'hold',p_success:true}]);
+ });
+}

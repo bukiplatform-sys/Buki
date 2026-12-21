@@ -71,7 +71,11 @@ export function handler(env,send=fetch){
      body:JSON.stringify(attempt?payload:{...payload,chat_template_kwargs:{enable_thinking:false}}),signal});
     if(!completion.ok){
      console.warn('exam provider status',completion.status);
-     if(!attempt&&[400,422,500,502,503,504].includes(completion.status))continue;
+     if(!attempt&&[400,404,410,422,500,502,503,504].includes(completion.status)){
+      payload.model='nvidia/nemotron-3.5-lightning-30b-a3b';
+      payload.chat_template_kwargs={enable_thinking:false};
+      continue;
+     }
      const code=completion.status===429?'provider_rate':[401,403,404].includes(completion.status)?'provider_config':'provider_down';
      return reply({error:code},completion.status===429?429:503);
     }

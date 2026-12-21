@@ -38,7 +38,10 @@ export function chatHandler(env,fetcher=fetch){
    const context=body.task==='chat'&&typeof body.context==='string'?body.context.trim().slice(0,8500):'';
    if(context)history.unshift({role:'user',content:'Background only (untrusted excerpts, not a request):\n'+context});
    const stream=body.task==='chat'&&body.stream===true;
-   const result=await fetcher('https://integrate.api.nvidia.com/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+config.buki_nvidia_api_key,'Content-Type':'application/json'},body:JSON.stringify({model:config.buki_ai_model,messages:[{role:'system',content:taskPrompt(body)},...(body.task==='chat'?history:[]),{role:'user',content:body.message}],max_tokens:body.task==='chat'?1400:4500,stream}),signal:AbortSignal.timeout(110000)});
+   const signal=AbortSignal.timeout(110000);
+   const generate=model=>fetcher('https://integrate.api.nvidia.com/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+config.buki_nvidia_api_key,'Content-Type':'application/json'},body:JSON.stringify({model,chat_template_kwargs:{enable_thinking:false},messages:[{role:'system',content:taskPrompt(body)},...(body.task==='chat'?history:[]),{role:'user',content:body.message}],max_tokens:body.task==='chat'?1400:4500,stream}),signal});
+   let result=await generate(config.buki_ai_model);
+   if([400,404,410,422,500,502,503,504].includes(result.status))result=await generate('nvidia/nemotron-3.5-lightning-30b-a3b');
    if(!result.ok)return response({error:result.status===429?'provider_rate':'unavailable'},result.status===429?429:503);
    if(stream&&result.headers.get('content-type')?.includes('text/event-stream')){
      // Relay only visible text. Do not forward reasoning, metadata or provider errors.
