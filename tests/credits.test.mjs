@@ -40,3 +40,19 @@ for(const input of [{exam:'IELTS',row:3},{message:'hello'}]){
  assert.deepEqual(r.charges,[{p_ticket:'hold',p_success:true}]);
  });
 }
+test('PAE Reading can repair a malformed fallback without double charging',async()=>{
+ const options=['Pine','Oak','Elm','Birch'];
+ const items=options.map((word,i)=>({prompt:'Question '+i,options,correct:'ABCD'[i],why:word}));
+ const packet={title:'Trees',text:'Trees in the park.',items};
+ const r=await simulate({exam:'PAE',row:0},[400,'invalid',JSON.stringify(packet)]);
+ assert.equal(r.status,200);
+ assert.deepEqual(JSON.parse(r.body).items.map(x=>x.answer),options);
+ assert.equal(r.calls.length,3);
+ assert.equal(r.calls[2].model,r.calls[1].model);
+ assert.equal(r.calls[2].response_format.json_schema.schema.properties.items.minItems,4);
+ assert.deepEqual(r.charges,[{p_ticket:'hold',p_success:true}]);
+ items[1].correct='Z';
+ const bad=await simulate({exam:'PAE',row:0},[400,'invalid',JSON.stringify(packet)]);
+ assert.equal(bad.status,502);
+ assert.deepEqual(bad.charges,[{p_ticket:'hold',p_success:false}]);
+});

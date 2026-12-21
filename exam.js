@@ -61,7 +61,8 @@ async function api(params,signal){
    rate:L('Standart kota doldu (3/dk, 30/gün) veya sistem yoğun. Daha sonra tekrar dene.','Standard quota reached or service busy. Retry later.'),
    provider_rate:L('NVIDIA istek sınırına ulaştı. Biraz sonra yeniden dene.','NVIDIA rate limit. Retry shortly.'),
    provider_config:L('NVIDIA anahtarı veya model erişimi kontrol edilmeli. Yöneticiye bildir.','Ask the administrator to check NVIDIA access.'),
-   invalid_output:L('Soru seti doğrulanamadı. Tekrar oluştur.','Set validation failed. Generate again.'),
+   invalid_output:L('Soruların tamamı doğrulanamadı. Aynı bölüm için yeni bir set oluştur.','Set validation failed. Generate again.'),
+   provider_down:L('Sınav servisi şu an yanıt vermiyor. Biraz sonra yeniden dene.','Exam service is temporarily unavailable. Retry shortly.'),
    access:L('Buki erişimini kontrol et.','Check your Buki access.')
   };
   throw Error(res.status===401?L('Tekrar giriş yap.','Sign in again.'):reason[code]||L('buki.AI yanıt vermedi. Yeniden dene.','No response. Please retry.'));
@@ -93,7 +94,7 @@ function start(exam,mode='',topic,selection){
    show(step,{...packet,items:packet.items.map(item=>item.options?{...item,options:sh(item.options)}:item)},title);
    return;
   }
-  const signal=page(title,'<p role="status" class="ex-wait">✦ buki.AI · '+L('Yeni set hazırlanıyor…','Preparing your set…')+'</p>',exit);
+  const signal=page(title,'<p role="status" class="ex-wait">✦ buki.AI · '+L('Yeni set hazırlanıyor ve cevaplar kontrol ediliyor…','Preparing your set…')+'</p>',exit);
   try{
    const data=solo&&topic?{title:topic[0],items:[{prompt:topic[1]}]}:await api(step.params,signal);
    if(!signal.aborted)show(step,data,title);
