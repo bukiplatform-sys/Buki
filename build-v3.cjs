@@ -8,7 +8,7 @@ replaceOnce('<div id="app">', '<div id="app" tabindex="-1">');
 replaceOnce('app.innerHTML=h;localize(app)', 'app.innerHTML=h;localize(app);window.BukiDesign?.afterRender()');
 replaceOnce('<script>','<script>\n'+read('level-engine.js')+'\n'+read('learning-engine.js')+'\n'+read('journey-engine.js')+'\n');
 replaceOnce('</style></head>',read('courses.css')+'\n'+read('learning-ui.css')+'\n'+read('polish.css')+'\n'+read('journey.css')+'\n'+read('studio.css')+'\n'+read('support.css')+'\n'+read('world.css')+'\n'+read('adventure.css')+'\n'+read('life.css')+'\n'+read('cosmos.css')+'\n</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#214f3e"></head>');
-replaceOnce('<header>', '<div class="brand-line"><div class="brand-word">buki<span>.</span></div><span class="brand-note">YOUR DAILY ENGLISH COMPANION</span></div><header>');
+replaceOnce('<header>', '<div class="brand-line"><div class="brand-word">buki<span>.</span></div><span class="brand-note">YOUR DAILY ENGLISH COMPANION</span><div class="brand-actions"></div></div><header>');
 html=html.replaceAll('Buki 2.1','Buki 4.0');
 // Restore the header's existing --cham feedback binding on every cosmetic avatar.
 // The #mas selector keeps profile and leaderboard portraits in their own colours.
@@ -76,6 +76,9 @@ html=html.replaceAll('sh(W).slice(0,10)','freshWords(10)').replaceAll('sh(W).sli
 html=html.replaceAll('Buki 4.0','Buki 5.3').replaceAll('BUKI 4.0','BUKI 5.3');
 html=html.replace('</head>','<link rel="stylesheet" href="./exam.css"><script defer src="./supabase/functions/buki-exams/plan.js"></script><script defer src="./listening/bank.js?v=2"></script><script defer src="./exam.js?v=74"></script><!-- Buki winter start --><link rel="stylesheet" href="./winter.css"><script defer src="./winter.js"></script><!-- Buki winter end --></head>');
 for(const name of ['winter.js','winter.css','winter-friends.svg','winter-hat.svg','snowcap.svg','buki-orbit.webp','sw.js','manifest.webmanifest','icon-192.png','icon-512.png'])if(fs.existsSync(path.join(__dirname,name)))fs.copyFileSync(path.join(__dirname,name),path.join(__dirname,'dist',name));
+html=html.replace('</head>','<link rel="stylesheet" href="membership.css?v=75"></head>').replace('</body>','<script src="membership.js?v=75"></script></body>');
+html=html.replace("b.textContent='\u00c7\u0131k\u0131\u015f';b.style.cssText='position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;padding:6px 12px;font-size:13px;opacity:.85';b.onclick=()=>{setS(null);location.reload()};document.body.appendChild(b)","b.textContent='\u00c7\u0131k\u0131\u015f';b.className='brand-exit';b.onclick=()=>{setS(null);location.reload()};document.querySelector('.brand-actions').append(b)");
+for(const file of ['membership.css','membership.js'])fs.copyFileSync(path.join(__dirname,file),path.join(__dirname,'dist',file));
 html=require('./adminpanel/integrate.cjs')(html);
 html=require('./adminpanel/xp.cjs')(html);
 fs.writeFileSync(path.join(__dirname,'index.html'),html);fs.writeFileSync(path.join(__dirname,'dist/index.html'),html);

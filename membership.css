@@ -14,3 +14,54 @@
 #buki-plan-dialog .buki-plan-info,#buki-plan-dialog .buki-plan-note,#buki-plan-dialog .buki-plan-pending{font-size:13px;line-height:1.5}
 #buki-plan-dialog .buki-plan-pending{opacity:.8}
 @media(max-width:640px){#buki-plan-dialog{padding:16px}#buki-plan-dialog .buki-plan-grid{grid-template-columns:1fr}#buki-plan-dialog .buki-plan-card{padding:14px} .buki-plan-trigger{font-size:10px!important;padding:6px!important}.brand-note{display:none}}
+
+/* Shared account bar: reserve actual space for every control. */
+body:not(:has(#gate)) main .brand-line{
+ height:auto;min-height:44px;flex-wrap:wrap;gap:10px 14px;margin-bottom:16px
+}
+.brand-line .brand-word{flex:none;margin-right:auto}
+.brand-line [aria-label="Language / Dil"]{
+ padding:0!important;gap:2px!important;z-index:auto!important;flex-wrap:wrap
+}
+.brand-line [aria-label="Language / Dil"] button{
+ background:transparent;color:var(--studio-muted);border:1px solid transparent;
+ padding:6px 10px!important;font-size:12px!important;min-height:40px
+}
+.brand-line [aria-pressed=true][lang]{background:var(--card)!important;color:var(--tx)!important;border-color:var(--line)!important}
+.brand-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;max-width:100%}
+.brand-actions .buki-plan-trigger{order:0;margin:0 auto 0 0;white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.brand-actions .brand-exit{order:2;padding:6px 12px;font-size:13px;min-height:44px}
+.brand-actions #worldAssistant{order:1;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+@media(max-width:1460px){
+ .brand-actions #worldAssistant{position:static;padding:3px 10px 3px 4px!important;min-height:44px;gap:4px;z-index:auto}
+ .brand-actions #worldAssistant .clay-face{transform:scale(.8);margin-inline:-4px}
+ #worldChat{bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 32px - env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:760px){
+ .brand-actions{flex:1 0 100%;gap:8px}
+ .brand-actions .buki-plan-trigger{font-size:12px!important;padding:6px 10px!important}
+ .brand-actions .brand-exit{font-size:12px;padding-inline:10px}
+}
+@media(max-width:380px){
+ .brand-actions #worldAssistant>span:last-child{display:none}
+ .brand-actions #worldAssistant{padding-inline:5px!important;min-width:52px}
+ .brand-line [aria-label="Language / Dil"] button{padding-inline:7px!important}
+}
+/* Island base reaches 154px including the B2 rim. Keep the label in its own row. */
+#app .studio-course .world-mini{flex:none;height:158px;margin:0;transform-origin:top center}
+#app .studio-course .course-level{padding:4px 0 12px}
+#app .studio-course>strong{overflow-wrap:anywhere}
+#app .studio-course .island-frame{display:flex;justify-content:center;position:relative;container-type:inline-size;flex:none;height:auto;margin:4px 0 10px}
+#app .island-frame::before{content:'';height:158px}
+@container (max-width:171px){
+ #app .studio-course .island-frame .world-mini{position:absolute;top:0;left:50%;margin-left:-86px;width:172px;transform:scale(.85)}
+ #app .island-frame::before{height:135px}
+}
+@container (max-width:146px){
+ #app .studio-course .island-frame .world-mini{transform:scale(.7)}
+ #app .island-frame::before{height:111px}
+}
+@container (max-width:119px){
+ #app .studio-course .island-frame .world-mini{transform:scale(.61)}
+ #app .island-frame::before{height:97px}
+}

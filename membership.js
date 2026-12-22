@@ -14,7 +14,7 @@ const dialog=make('dialog');dialog.id='buki-plan-dialog';dialog.setAttribute('ar
 const head=make('header',undefined,'buki-plan-head'),title=make('h2'),close=make('button','×','buki-plan-close');
 close.type='button';close.setAttribute('aria-label',t('Kapat','Close'));close.addEventListener('click',()=>dialog.close());
 head.append(title,close);const content=make('div');dialog.append(head,content);
-document.querySelector('.brand-line')?.append(trigger);document.body.append(dialog);
+document.querySelector('.brand-actions')?.prepend(trigger);document.body.append(dialog);
 function render(){
  title.textContent=t('Buki üyelikleri','Buki memberships');
  trigger.textContent=status?names[status.plan]+' · '+(status.remaining===null?'∞':status.remaining)+' AI':t('Üyelik','Plans');
@@ -54,7 +54,13 @@ async function refresh(){
  }catch{status=null;}finally{loading=false;render()}
 }
 trigger.onclick=()=>{dialog.showModal();render();refresh()};
-function start(){ready=true;trigger.hidden=false;refresh()}
+function placeLanguages(){
+ const control=document.querySelector('body>[aria-label="Language / Dil"]');
+ const actions=document.querySelector('.brand-actions');
+ if(ready&&control&&actions)actions.before(control);
+}
+document.addEventListener('DOMContentLoaded',placeLanguages);
+function start(){ready=true;placeLanguages();trigger.hidden=false;refresh()}
 document.addEventListener('buki:ready',start);
 if(!document.getElementById('gate'))start();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
